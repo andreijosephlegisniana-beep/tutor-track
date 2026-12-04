@@ -57,7 +57,9 @@ body.login-page {
     margin-bottom: 6px;
 }
 
-.form-group input {
+.form-group input,
+.form-group select,
+.form-group textarea {
     width: 100%;
     padding: 10px 14px;
     border: 1px solid #d1d5db;
@@ -320,7 +322,7 @@ body.dashboard-body {
 }
 
 /* === GENERAL PAGE STYLES === */
-.main-content h1 {
+.main-content > h1 {
     font-size: 26px;
     color: #1e293b;
     margin-bottom: 8px;
@@ -406,33 +408,13 @@ body.dashboard-body {
     border-radius: 10px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     max-width: 800px;
+    margin-bottom: 30px;
 }
 
 .form-card h3 {
     font-size: 16px;
     color: #1e293b;
     margin: 25px 0 15px;
-}
-
-.form-group {
-    margin-bottom: 18px;
-}
-
-.form-group label {
-    display: block;
-    font-size: 14px;
-    color: #475569;
-    margin-bottom: 6px;
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    font-size: 14px;
 }
 
 .two-columns {
@@ -447,6 +429,17 @@ body.dashboard-body {
     margin-bottom: 30px;
 }
 
+.photo-upload label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.photo-upload input[type="file"] {
+    margin-bottom: 10px;
+}
+
 .photo-preview {
     width: 120px;
     height: 120px;
@@ -459,6 +452,8 @@ body.dashboard-body {
     cursor: pointer;
     overflow: hidden;
     background: #f8fafc;
+    color: #64748b;
+    font-size: 13px;
 }
 
 .photo-preview img {
@@ -482,14 +477,6 @@ body.dashboard-body {
     margin-top: 8px;
 }
 
-.checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
 /* === LISTS & TABLES === */
 .list-container {
     margin-top: 20px;
@@ -506,16 +493,25 @@ body.dashboard-body {
 .category-group h3 {
     color: #0a3380;
     margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.category-group p {
+    margin: 6px 0;
+    font-size: 14px;
+    color: #374151;
 }
 
 .category-group ul {
     list-style: none;
     padding-left: 10px;
+    margin-top: 8px;
 }
 
 .category-group li {
     padding: 6px 0;
     border-bottom: 1px solid #f1f5f9;
+    font-size: 14px;
 }
 
 .filter-tabs {
@@ -531,6 +527,7 @@ body.dashboard-body {
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
+    transition: all 0.2s;
 }
 
 .filter-btn.active {
@@ -543,6 +540,38 @@ body.dashboard-body {
     border-radius: 10px;
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     overflow: hidden;
+}
+
+/* === REPORTS PAGE === */
+.report-options {
+    margin-bottom: 30px;
+}
+
+.report-preview {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    min-height: 300px;
+}
+
+.pdf-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.pdf-header h2 {
+    color: #0a3380;
+    margin-bottom: 5px;
+}
+
+.student-record {
+    padding: 10px 0;
+}
+
+.student-record h4 {
+    color: #2563eb;
+    margin-bottom: 5px;
 }
 
 /* === PROFILE PAGE === */
@@ -648,38 +677,6 @@ body.dashboard-body {
 
 .export-btn:hover {
     background: #d1d9e6;
-}
-
-/* === REPORTS PAGE === */
-.report-options {
-    margin-bottom: 30px;
-}
-
-.report-preview {
-    background: white;
-    padding: 30px;
-    border-radius: 10px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-    min-height: 300px;
-}
-
-.pdf-header {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.pdf-header h2 {
-    color: #0a3380;
-    margin-bottom: 5px;
-}
-
-.student-record {
-    padding: 10px 0;
-}
-
-.student-record h4 {
-    color: #2563eb;
-    margin-bottom: 5px;
 }
 
 /* === RESPONSIVE === */

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Students - TutorTrack</title>
+    <title>Add New Student - TutorTrack</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard-body">
@@ -28,13 +28,180 @@
     </div>
 
     <div class="main-content">
-        <h1>Students</h1>
-        <p>Manage your students and subjects here.</p>
-        <div class="action-buttons">
-            <a href="add-student.html" class="action-btn">➕ Add New Student</a>
-            <a href="add-subject.html" class="action-btn">➕ Add New Subject</a>
-            <a href="students-list.html" class="action-btn">📋 View All Students</a>
+        <h1>Add New Student</h1>
+        <p>Enter the student's complete information below.</p>
+
+        <div class="form-card">
+            <!-- Student Photo Upload -->
+            <div class="photo-upload">
+                <label><strong>Student Photo</strong></label>
+                <input type="file" id="studentPhoto" accept="image/*" onchange="previewPhoto(event)">
+                <div class="photo-preview" id="photoPreview">
+                    <span>Click to upload photo</span>
+                </div>
+            </div>
+
+            <!-- Personal Information -->
+            <h3>Personal Information</h3>
+            <div class="two-columns">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" id="studentName" placeholder="Last Name, First Name Middle Name">
+                </div>
+                <div class="form-group">
+                    <label>Birthday *</label>
+                    <input type="date" id="birthday">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="age" placeholder="Auto-calculated" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Complete Address *</label>
+                    <input type="text" id="address" placeholder="Street, Barangay, City, Province">
+                </div>
+            </div>
+
+            <!-- Guardian Information -->
+            <h3>Parent / Guardian Information</h3>
+            <div class="two-columns">
+                <div class="form-group">
+                    <label>Guardian Full Name *</label>
+                    <input type="text" id="guardianName" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label>Contact Number *</label>
+                    <input type="tel" id="guardianContact" placeholder="09XX-XXX-XXXX">
+                </div>
+            </div>
+
+            <!-- Subject Enrollment -->
+            <h3>Enroll in Subjects</h3>
+            <div class="form-group" id="subjectCheckboxes">
+                <label>Select subjects to enroll *</label>
+                <p style="color:#64748b; font-size:13px;">Loading subjects...</p>
+            </div>
+
+            <div class="button-group">
+                <button class="save-btn" onclick="saveStudent()">Save Student</button>
+                <a href="students-list.html" class="cancel-btn">Cancel & View List</a>
+            </div>
         </div>
     </div>
+
+    <script>
+        let photoData = '';
+
+        // Preview uploaded photo
+        function previewPhoto(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    photoData = ev.target.result;
+                    document.getElementById('photoPreview').innerHTML = <img src="${photoData}" alt="Student Photo">;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Auto-calculate age from birthday
+        document.getElementById('birthday').addEventListener('change', function() {
+            const bday = new Date(this.value);
+            const today = new Date();
+            let age = today.getFullYear() - bday.getFullYear();
+            const monthDiff = today.getMonth() - bday.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < bday.getDate())) {
+                age--;
+            }
+            document.getElementById('age').value = age || '';
+        });
+
+        // Load saved subjects grouped by category
+        function loadSubjectOptions() {
+            const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+            const container = document.getElementById('subjectCheckboxes');
+            
+            if (subjects.length === 0) {
+                container.innerHTML = `
+                    <label>Select subjects to enroll *</label>
+                    <p style="color:#dc2626; font-size:13px;">
+                        ⚠️ No subjects found. 
+                        <a href="add-subject.html" style="color:#2563eb;">Add subjects first!</a>
+                    </p>`;
+                return;
+            }
+
+            // Group subjects by category
+            const grouped = {};
+            subjects.forEach(s => {
+                if (!grouped[s.category]) grouped[s.category] = [];
+                grouped[s.category].push(s);
+            });
+
+            let html = '<label>Select subjects to enroll *</label>';
+            for (const category in grouped) {
+                html += `<div class="subject-category-block">
+                    <strong>📁 ${category}</strong>
+                    <div class="checkbox-group">`;
+                grouped[category].forEach(subject => {
+                    html += `<label class="checkbox-label">
+                        <input type="checkbox" name="subject" value="${subject.id}">
+                        ${subject.name}
+                    </label>`;
+                });
+                html += '</div></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        // Save student data to localStorage
+        function saveStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            const birthday = document.getElementById('birthday').value;
+            const age = document.getElementById('age').value;
+            const address = document.getElementById('address').value.trim();
+            const guardianName = document.getElementById('guardianName').value.trim();
+            const guardianContact = document.getElementById('guardianContact').value.trim();
+            
+            // Get selected subjects
+            const selectedSubjects = Array.from(
+                document.querySelectorAll('input[name="subject"]:checked')
+            ).map(cb => parseInt(cb.value));
+
+            // Validation
+            if (!name || !birthday || !address || !guardianName || !guardianContact) {
+                alert('⚠️ Please fill in ALL required fields!');
+                return;
+            }
+            if (selectedSubjects.length === 0) {
+                alert('⚠️ Please select at least one subject to enroll!');
+                return;
+            }
+
+            // Save to localStorage
+            const students = JSON.parse(localStorage.getItem('students') || '[]');
+            students.push({
+                id: Date.now(),
+                name,
+                birthday,
+                age,
+                address,
+                guardianName,
+                guardianContact,
+                subjects: selectedSubjects,
+                photo: photoData,
+                status: 'active',
+                enrolledDate: new Date().toLocaleDateString()
+            });
+            localStorage.setItem('students', JSON.stringify(students));
+            
+            alert('✅ Student added successfully!');
+            window.location.href = 'students-list.html';
+        }
+
+        // Load subjects when page opens
+        window.onload = loadSubjectOptions;
+    </script>
 </body>
 </html>

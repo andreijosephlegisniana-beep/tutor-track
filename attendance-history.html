@@ -26,9 +26,74 @@
             </div>
         </div>
     </div>
+
     <div class="main-content">
         <h1>Attendance History</h1>
         <p>View past attendance records.</p>
+
+        <div id="historyContainer">
+            <p style="text-align:center; color:#64748b; padding:40px;">Loading history...</p>
+        </div>
     </div>
+
+    <script>
+        const sampleStudents = [
+            { id: 1, name: 'Santos, Juan A.' },
+            { id: 2, name: 'Dela Cruz, Maria B.' },
+            { id: 3, name: 'Reyes, Jose C.' },
+            { id: 4, name: 'Garcia, Ana D.' },
+            { id: 5, name: 'Martinez, Carlo E.' }
+        ];
+
+        const sampleHistory = [
+            {
+                date: 'October 28, 2026',
+                label: '📅 Last Month',
+                records: { 1: 'present', 2: 'present', 3: 'absent', 4: 'present', 5: 'late' }
+            },
+            {
+                date: 'November 26, 2026',
+                label: '📅 Last Week',
+                records: { 1: 'present', 2: 'late', 3: 'present', 4: 'present', 5: 'present' }
+            }
+        ];
+
+        function getStatusBadge(status) {
+            const styles = {
+                present: 'background:#dcfce7; color:#166534;',
+                late: 'background:#fef3c7; color:#92400e;',
+                absent: 'background:#fee2e2; color:#dc2626;'
+            };
+            return <span style="padding:2px 8px; border-radius:12px; font-size:12px; font-weight:500; ${styles[status]}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>;
+        }
+
+        function renderHistory() {
+            let history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
+            if (history.length === 0) history = sampleHistory;
+            const container = document.getElementById('historyContainer');
+            if (history.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#64748b; padding:40px;">No attendance records yet.</p>';
+                return;
+            }
+            container.innerHTML = history.map(entry => `
+                <div class="category-group">
+                    <h3>${entry.label || '📅'} ${entry.date}</h3>
+                    <div style="margin-top:12px;">
+                        ${sampleStudents.map(student => {
+                            const status = entry.records[student.id] || '—';
+                            return `
+                                <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f9fafb;">
+                                    <span>${student.name}</span>
+                                    ${status !== '—' ? getStatusBadge(status) : '<span style="color:#9ca3af; font-size:13px;">No record</span>'}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = renderHistory;
+    </script>
 </body>
 </html>

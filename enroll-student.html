@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enrollment - TutorTrack</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link active">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1>Enrollment</h1>
+        <p>Manage subjects and enroll new students here.</p>
+
+        <div style="margin:30px 0;">
+            <a href="add-subject.html" style="display:inline-block; background:#1e40af; color:white; padding:14px 28px; border-radius:6px; text-decoration:none; font-size:16px; margin-right:15px;">
+                ➕ Add Subject
+            </a>
+            <a href="enroll-student.html" style="display:inline-block; background:#1e40af; color:white; padding:14px 28px; border-radius:6px; text-decoration:none; font-size:16px;">
+                👤 Enroll Student
+            </a>
+        </div>
+
+        <h2>Subject List</h2>
+        <div id="subjectList" style="margin-top:20px;">
+            <p style="color:#64748b;">No subjects added yet.</p>
+        </div>
+    </div>
+
+<script>
+function renderSubjects() {
+    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+    const container = document.getElementById('subjectList');
+    
+    if (subjects.length === 0) {
+        container.innerHTML = '<p style="color:#64748b;">No subjects added yet.</p>';
+        return;
+    }
+
+    let html = '';
+    subjects.forEach(s => {
+        html += `<div style="padding:10px 15px; background:#f1f5f9; border-radius:5px; margin-bottom:8px;">
+            <strong>${s.category}</strong> — ${s.name}
+        </div>`;
+    });
+    container.innerHTML = html;
+}
+
+renderSubjects();
+</script>
+
+</body>
+</html>
+You sent
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enroll Student - TutorTrack</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link active">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1>Enroll New Student</h1>
+        <p><a href="enrollment.html" style="color:#1e40af; text-decoration:none;">← Back to Enrollment</a></p>
+
+        <div style="max-width:500px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Full Name *</label>
+                <input type="text" id="studentName" placeholder="Enter full name" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Birthday *</label>
+                <input type="date" id="birthday" onchange="calculateAge()" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Age</label>
+                <input type="text" id="age" readonly placeholder="Auto-calculated"
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box; background:#f8fafc;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Address *</label>
+                <input type="text" id="address" placeholder="Full address" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Guardian's Name *</label>
+                <input type="text" id="guardianName" placeholder="Parent/Guardian name" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Guardian's Contact *</label>
+                <input type="text" id="guardianContact" placeholder="09XX-XXX-XXXX" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:20px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Subjects to Enroll</label>
+                <div id="subjectCheckboxes" style="padding:10px; border:1px solid #cbd5e1; border-radius:4px; max-height:120px; overflow-y:auto;">
+                    <p style="color:#64748b; font-size:14px; margin:0;">Add subjects first.</p>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="saveStudent()" style="background:#1e40af; color:white; border:none; padding:10px 24px; border-radius:4px; cursor:pointer;">✅ Enroll Student</button>
+                <a href="enrollment.html" style="background:#e2e8f0; color:#1e293b; border:none; padding:10px 24px; border-radius:4px; text-decoration:none; display:inline-block;">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+<script>
+function calculateAge() {
+    const bday = new Date(document.getElementById('birthday').value);
+    const today = new Date();
+    let age = today.getFullYear() - bday.getFullYear();
+    const monthDiff = today.getMonth() - bday.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < bday.getDate())) age--;
+    document.getElementById('age').value = age || '';
+}
+
+function loadSubjects() {
+    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+    const container = document.getElementById('subjectCheckboxes');
+    
+    if (subjects.length === 0) {
+        container.innerHTML = '<p style="color:#64748b; font-size:14px; margin:0;">⚠️ No subjects found. Add subjects first.</p>';
+        return;
+    }
+
+    container.innerHTML = subjects.map(s => 
+        `<label style="display:block; padding:3px 0; font-weight:normal; margin:0;">
+            <input type="checkbox" name="subj" value="${s.id}" data-name="${s.name}"> ${s.name}
+        </label>`
+    ).join('');
+}
+
+function saveStudent() {
+    const name = document.getElementById('studentName').value.trim();
+    const birthday = document.getElementById('birthday').value;
+    const age = document.getElementById('age').value;
+    const address = document.getElementById('address').value.trim();
+    const guardianName = document.getElementById('guardianName').value.trim();
+    const guardianContact = document.getElementById('guardianContact').value.trim();
+    
+    // Get selected subjects
+    const selectedCheckboxes = document.querySelectorAll('input[name="subj"]:checked');
+    const selectedSubjects = Array.from(selectedCheckboxes).map(cb => ({
+        id: cb.value,
+        name: cb.dataset.name
+    }));
+
+    // Validation
+    if (!name || !birthday || !address || !guardianName || !guardianContact) {
+        alert('❌ Please fill in ALL required fields.');
+        return;
+    }
+    if (selectedSubjects.length === 0) {
+        alert('❌ Please select at least one subject.');
+        return;
+    }
+
+    // Save to localStorage
+    const students = JSON.parse(localStorage.getItem('students') || '[]');
+    students.push({
+        id: Date.now(),
+        name: name,
+        birthday: birthday,
+        age: age,
+        address: address,
+        guardianName: guardianName,
+        guardianContact: guardianContact,
+        subjects: selectedSubjects,
+        status: 'active',
+        enrolledDate: new Date().toLocaleDateString()
+    });
+    localStorage.setItem('students', JSON.stringify(students));
+
+    alert('✅ Student Enrolled Successfully! Now going to Students page...');
+    
+    // GO TO STUDENTS PAGE AFTER SAVING ✅
+    window.location.href = 'students.html';
+}
+
+loadSubjects();
+</script>
+
+</body>
+</html>

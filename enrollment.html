@@ -8,7 +8,6 @@
 </head>
 <body class="dashboard-body">
 
-    <!-- === SIDEBAR === -->
     <div class="sidebar">
         <h2 class="sidebar-logo">📘 TutorTrack</h2>
         <nav class="sidebar-nav">
@@ -20,138 +19,28 @@
             <a href="reports.html" class="nav-link">📄 Reports</a>
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
-        <div class="sidebar-footer">
-            <div class="user-avatar">N</div>
-            <div class="user-info">
-                <div class="user-name">NIKIESY D.</div>
-                <div class="user-role">Tutor since May 2025</div>
-            </div>
-        </div>
     </div>
 
-    <!-- === MAIN CONTENT === -->
     <div class="main-content">
         <h1>Enrollment</h1>
-        <p class="page-subtitle">Manage subjects and enroll new students here.</p>
+        <p>Manage subjects and enroll new students here.</p>
 
-        <!-- Toggle Buttons -->
-        <div class="action-buttons">
-            <button class="action-btn" onclick="showAddSubject()">➕ Add Subject</button>
-            <button class="action-btn" onclick="showEnrollStudent()">👤 Enroll Student</button>
+        <div style="margin:30px 0;">
+            <a href="add-subject.html" style="display:inline-block; background:#1e40af; color:white; padding:14px 28px; border-radius:6px; text-decoration:none; font-size:16px; margin-right:15px;">
+                ➕ Add Subject
+            </a>
+            <a href="enroll-student.html" style="display:inline-block; background:#1e40af; color:white; padding:14px 28px; border-radius:6px; text-decoration:none; font-size:16px;">
+                👤 Enroll Student
+            </a>
         </div>
 
-        <!-- === ADD SUBJECT SECTION === -->
-        <div id="addSubjectSection" class="form-card">
-            <h3>Add New Subject</h3>
-            <div class="two-columns">
-                <div class="form-group">
-                    <label>Category</label>
-                    <input type="text" id="subjectCategory" placeholder="e.g., Mathematics, Languages, Science">
-                </div>
-                <div class="form-group">
-                    <label>Subject Name</label>
-                    <input type="text" id="subjectName" placeholder="e.g., Algebra">
-                </div>
-            </div>
-            <button class="save-btn" onclick="saveSubject()">Save Subject</button>
-            
-            <h3 style="margin-top:30px;">Subject List</h3>
-            <div id="subjectList" class="list-container"></div>
-        </div>
-
-        <!-- === ENROLL STUDENT SECTION === -->
-        <div id="enrollStudentSection" class="form-card" style="display:none;">
-            <h3>Enroll New Student</h3>
-            
-            <div class="photo-upload">
-                <label>Student Photo</label>
-                <input type="file" id="studentPhoto" accept="image/*" onchange="previewPhoto(event)">
-                <div id="photoPreview" class="photo-preview">Click to upload photo</div>
-            </div>
-
-            <div class="two-columns">
-                <div class="form-group">
-                    <label>Full Name *</label>
-                    <input type="text" id="studentName" placeholder="Enter full name" required>
-                </div>
-                <div class="form-group">
-                    <label>Birthday *</label>
-                    <input type="date" id="birthday" required>
-                </div>
-            </div>
-
-            <div class="two-columns">
-                <div class="form-group">
-                    <label>Age</label>
-                    <input type="text" id="age" placeholder="Auto-calculated" readonly>
-                </div>
-                <div class="form-group">
-                    <label>Address *</label>
-                    <input type="text" id="address" placeholder="Full address" required>
-                </div>
-            </div>
-
-            <div class="two-columns">
-                <div class="form-group">
-                    <label>Guardian's Name *</label>
-                    <input type="text" id="guardianName" placeholder="Parent/Guardian name" required>
-                </div>
-                <div class="form-group">
-                    <label>Guardian's Contact Number *</label>
-                    <input type="text" id="guardianContact" placeholder="09XX-XXX-XXXX" required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label>Subjects to Enroll *</label>
-                <div id="subjectCheckboxes"></div>
-            </div>
-
-            <div class="button-group">
-                <button class="save-btn" onclick="saveStudent()">✅ Enroll Student</button>
-                <button class="cancel-btn" onclick="showAddSubject()">Cancel</button>
-            </div>
+        <h2>Subject List</h2>
+        <div id="subjectList" style="margin-top:20px;">
+            <p style="color:#64748b;">No subjects added yet.</p>
         </div>
     </div>
 
-<!-- === JAVASCRIPT === -->
 <script>
-let photoData = '';
-let selectedSubjects = [];
-
-// === TOGGLE SECTIONS ===
-function showAddSubject() {
-    document.getElementById('addSubjectSection').style.display = 'block';
-    document.getElementById('enrollStudentSection').style.display = 'none';
-    loadSubjectOptions();
-}
-
-function showEnrollStudent() {
-    document.getElementById('addSubjectSection').style.display = 'none';
-    document.getElementById('enrollStudentSection').style.display = 'block';
-    loadSubjectOptions();
-}
-
-// === SUBJECT FUNCTIONS ===
-function saveSubject() {
-    const category = document.getElementById('subjectCategory').value.trim();
-    const name = document.getElementById('subjectName').value.trim();
-    
-    if (!category || !name) {
-        alert('Please fill in both fields.');
-        return;
-    }
-
-    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
-    subjects.push({ id: Date.now(), category, name });
-    localStorage.setItem('subjects', JSON.stringify(subjects));
-    
-    document.getElementById('subjectCategory').value = '';
-    document.getElementById('subjectName').value = '';
-    renderSubjects();
-    alert('✅ Subject Saved!');
-}
-
 function renderSubjects() {
     const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
     const container = document.getElementById('subjectList');
@@ -162,142 +51,16 @@ function renderSubjects() {
     }
 
     let html = '';
-    const categories = [...new Set(subjects.map(s => s.category))];
-    categories.forEach(cat => {
-        html += <div class="category-group"><h3>${cat}</h3><ul>;
-        subjects.filter(s => s.category === cat).forEach(s => {
-            html += <li>${s.name} <a href="#" onclick="deleteSubject(${s.id}); return false;" style="color:#dc2626; float:right;">Remove</a></li>;
-        });
-        html += '</ul></div>';
+    subjects.forEach(s => {
+        html += `<div style="padding:10px 15px; background:#f1f5f9; border-radius:5px; margin-bottom:8px;">
+            <strong>${s.category}</strong> — ${s.name}
+        </div>`;
     });
     container.innerHTML = html;
 }
 
-function deleteSubject(id) {
-    if (confirm('Remove this subject?')) {
-        let subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
-        subjects = subjects.filter(s => s.id !== id);
-        localStorage.setItem('subjects', JSON.stringify(subjects));
-        renderSubjects();
-    }
-}
-
-// === STUDENT FUNCTIONS ===
-function previewPhoto(e) {
-    const file = e.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-            photoData = ev.target.result;
-            document.getElementById('photoPreview').innerHTML = <img src="${photoData}" style="width:100%;height:100%;object-fit:cover;">;
-        };
-        reader.readAsDataURL(file);
-    }
-}
-
-document.getElementById('birthday').addEventListener('change', function() {
-    const bday = new Date(this.value);
-    const today = new Date();
-    let age = today.getFullYear() - bday.getFullYear();
-    const monthDiff = today.getMonth() - bday.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < bday.getDate())) age--;
-    document.getElementById('age').value = age || '';
-});
-
-function loadSubjectOptions() {
-    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
-    const container = document.getElementById('subjectCheckboxes');
-    
-    if (subjects.length === 0) {
-        container.innerHTML = `
-            <label>Select subjects to enroll *</label>
-            <p style="color:#dc2626; font-size:13px;">
-                ⚠️ No subjects found. Add subjects first.
-            </p>
-        `;
-        return;
-    }
-
-    selectedSubjects = [];
-    container.innerHTML = subjects.map(s => `
-        <label style="display:block; margin:4px 0;">
-            <input type="checkbox" name="enroll-subject" value="${s.id}" data-name="${s.name}" onchange="toggleSubject(${s.id}, this.checked)">
-            ${s.name}
-        </label>
-    `).join('');
-}
-
-function toggleSubject(id, isChecked) {
-    const subjectEl = document.querySelector(input[name="enroll-subject"][value="${id}"]);
-    const subjectName = subjectEl ? subjectEl.dataset.name : '';
-    
-    if (isChecked) {
-        selectedSubjects.push({ id, name: subjectName });
-    } else {
-        selectedSubjects = selectedSubjects.filter(s => s.id !== id);
-    }
-}
-
-// === FIREBASE SAVE STUDENT ===
-async function saveStudent() {
-    const name = document.getElementById('studentName').value.trim();
-    const birthday = document.getElementById('birthday').value;
-    const age = document.getElementById('age').value;
-    const address = document.getElementById('address').value.trim();
-    const guardianName = document.getElementById('guardianName').value.trim();
-    const guardianContact = document.getElementById('guardianContact').value.trim();
-
-    if (!name || !birthday || !address || !guardianName || !guardianContact) {
-        alert('❌ Please fill in all required fields.');
-        return;
-    }
-    if (selectedSubjects.length === 0) {
-        alert('❌ Please select at least one subject.');
-        return;
-    }
-
-    const newStudent = {
-        name: name,
-        birthday: birthday,
-        age: age,
-        address: address,
-        guardianName: guardianName,
-        guardianContact: guardianContact,
-        subjectsEnrolled: selectedSubjects,
-        photo: photoData || '',
-        status: 'active',
-        enrolledDate: new Date().toLocaleDateString()
-    };
-
-    try {
-        await db.collection("students").add(newStudent);
-        alert('✅ Student Saved to Firebase!');
-        
-        // Reset form
-        document.getElementById('studentName').value = '';
-        document.getElementById('birthday').value = '';
-        document.getElementById('age').value = '';
-        document.getElementById('address').value = '';
-        document.getElementById('guardianName').value = '';
-        document.getElementById('guardianContact').value = '';
-        document.getElementById('studentPhoto').value = '';
-        document.getElementById('photoPreview').innerHTML = 'Click to upload photo';
-        photoData = '';
-        selectedSubjects = [];
-        loadSubjectOptions();
-    } catch (error) {
-        alert('❌ Error: ' + error.message);
-    }
-}
-
-// Load on page open
 renderSubjects();
 </script>
-
-<!-- FIREBASE SCRIPTS — DO NOT MOVE THIS PART -->
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
 
 </body>
 </html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Subject - TutorTrack</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link active">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1>Add New Subject</h1>
+        <p><a href="enrollment.html" style="color:#1e40af; text-decoration:none;">← Back to Enrollment</a></p>
+
+        <div style="max-width:500px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+            <div style="margin-bottom:20px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Category</label>
+                <input type="text" id="subjectCategory" placeholder="e.g., Mathematics, Science" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="margin-bottom:20px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Subject Name</label>
+                <input type="text" id="subjectName" placeholder="e.g., Algebra" 
+                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="saveSubject()" style="background:#1e40af; color:white; border:none; padding:10px 24px; border-radius:4px; cursor:pointer;">Save Subject</button>
+                <a href="enrollment.html" style="background:#e2e8f0; color:#1e293b; border:none; padding:10px 24px; border-radius:4px; text-decoration:none; display:inline-block;">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+<script>
+function saveSubject() {
+    const category = document.getElementById('subjectCategory').value.trim();
+    const name = document.getElementById('subjectName').value.trim();
+    
+    if (!category || !name) {
+        alert('Please fill in both fields.');
+        return;
+    }
+
+    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
+    subjects.push({ id: Date.now(), category, name });
+    localStorage.setItem('subjects', JSON.stringify(subjects));
+    
+    alert('✅ Subject Saved!');
+    window.location.href = 'enrollment.html';
+}
+</script>
+
+</body>
+</html>

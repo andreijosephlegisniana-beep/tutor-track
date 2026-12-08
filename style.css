@@ -5,16 +5,60 @@
     font-family: 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
-/* === LOGIN PAGE === */
+/* ===================== 🎨 NEW BEAUTIFUL LOGIN & SIGNUP BACKGROUND ===================== */
 body.login-page {
-    background-color: #ffffff;
+    background: linear-gradient(135deg, #1e40af, #3b82f6, #93c5fd) !important;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
 }
 
+/* 📘 BIG TutorTrack WATERMARK IN THE BACKGROUND */
+.bg-watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 90px;
+    font-weight: 900;
+    color: rgba(255, 255, 255, 0.15);
+    text-transform: uppercase;
+    letter-spacing: 10px;
+    white-space: nowrap;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* 🟡 SUBTLE CIRCLE DECORATIONS */
+.bg-circle {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 0;
+    pointer-events: none;
+}
+
+.circle-1 {
+    width: 250px;
+    height: 250px;
+    top: -80px;
+    left: -80px;
+}
+
+.circle-2 {
+    width: 180px;
+    height: 180px;
+    bottom: -60px;
+    right: -60px;
+}
+
+/* ✅ MAKE SURE THE LOGIN BOX STAYS ON TOP OF THE BACKGROUND */
 .login-container {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 420px;
     padding: 20px;
@@ -24,7 +68,10 @@ body.login-page {
     background: #ffffff;
     padding: 40px 30px;
     text-align: left;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
+/* ========================================================================================= */
 
 .welcome-text {
     font-size: 13px;
@@ -693,3 +740,4 @@ body.dashboard-body {
         grid-template-columns: 1fr;
     }
 }
+

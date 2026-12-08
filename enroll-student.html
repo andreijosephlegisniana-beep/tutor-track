@@ -30,7 +30,7 @@
 
         <div style="max-width:500px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
             
-            <!-- 📷 STUDENT PHOTO UPLOAD — ADDED HERE -->
+            <!-- 📷 STUDENT PHOTO UPLOAD -->
             <div style="margin-bottom:15px;">
                 <label style="display:block; margin-bottom:6px; font-weight:500;">Student Photo</label>
                 <input type="file" id="studentPhoto" accept="image/*" 
@@ -70,16 +70,9 @@
 
             <div style="margin-bottom:20px;">
                 <label style="display:block; margin-bottom:6px; font-weight:500;">Subjects to Enroll</label>
-                <div style="padding:10px; border:1px solid #cbd5e1; border-radius:4px; max-height:120px; overflow-y:auto;">
-                    <label style="display:block; padding:3px 0;">
-                        <input type="checkbox" name="subj" value="math" data-name="Mathematics"> Mathematics
-                    </label>
-                    <label style="display:block; padding:3px 0;">
-                        <input type="checkbox" name="subj" value="science" data-name="Science"> Science
-                    </label>
-                    <label style="display:block; padding:3px 0;">
-                        <input type="checkbox" name="subj" value="english" data-name="English"> English
-                    </label>
+                <div id="subjectListBox" style="padding:10px; border:1px solid #cbd5e1; border-radius:4px; max-height:120px; overflow-y:auto;">
+                    <!-- 📌 SUBJECT CHECKBOXES WILL LOAD HERE DYNAMICALLY! -->
+                    <em>Loading subjects...</em>
                 </div>
             </div>
 
@@ -104,6 +97,26 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const storage = firebase.storage();
 
+// 📌 LOAD ALL SAVED SUBJECTS FROM FIRESTORE!
+function loadSubjects(){
+    const subjectBox = document.getElementById('subjectListBox');
+    db.collection("subjects").get().then(function(snapshot){
+        subjectBox.innerHTML = "";
+        if(snapshot.empty){
+            subjectBox.innerHTML = "<em>No subjects added yet! Please add subjects first on the Enrollment page.</em>";
+            return;
+        }
+        snapshot.forEach(function(doc){
+            const subj = doc.data();
+            subjectBox.innerHTML += `
+                <label style="display:block; padding:3px 0;">
+                    <input type="checkbox" name="subj" value="${doc.id}" data-name="${subj.subjectName}"> ${subj.subjectName}
+                </label>
+            `;
+        });
+    });
+}
+
 // 🧮 AUTO AGE CALCULATION
 document.getElementById('birthday').addEventListener('change', function() {
     const bday = new Date(this.value);
@@ -116,7 +129,7 @@ document.getElementById('birthday').addEventListener('change', function() {
     document.getElementById('age').value = age;
 });
 
-// 🔥 ENROLL BUTTON WITH PHOTO UPLOAD
+// 🔥 ENROLL BUTTON
 document.getElementById('enrollBtn').addEventListener('click', function () {
     const name = document.getElementById('studentName').value.trim();
     const birthday = document.getElementById('birthday').value;
@@ -141,7 +154,6 @@ document.getElementById('enrollBtn').addEventListener('click', function () {
         return;
     }
 
-    // Function to save student data to Firestore
     function saveStudent(photoUrl = "") {
         db.collection("students").add({
             name: name,
@@ -161,7 +173,6 @@ document.getElementById('enrollBtn').addEventListener('click', function () {
         });
     }
 
-    // If photo is selected — upload first, then save
     if (photoFile) {
         const photoRef = storage.ref('student-photos/' + Date.now() + '_' + name);
         photoRef.put(photoFile).then(function(snapshot) {
@@ -173,10 +184,14 @@ document.getElementById('enrollBtn').addEventListener('click', function () {
             saveStudent("");
         });
     } else {
-        // No photo selected — save directly
         saveStudent("");
     }
 });
+
+// 📌 RUN WHEN PAGE LOADS
+window.onload = function(){
+    loadSubjects();
+};
 </script>
 
 </body>

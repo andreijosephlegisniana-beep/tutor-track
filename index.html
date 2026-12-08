@@ -39,8 +39,6 @@
         const db = firebase.firestore();
 
         function doLogin() {
-            alert('Button clicked! Working...');
-            
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
 
@@ -61,7 +59,7 @@
                         found = true;
                         localStorage.setItem("currentUser", email);
                         localStorage.setItem("currentUserId", doc.id);
-                        alert('✅ Welcome back!');
+                        alert('✅ Account logged in successfully! Welcome back!');
                         window.location.href = "dashboard.html";
                     }
                 });
@@ -75,5 +73,4 @@
 
 </body>
 </html>
-
 

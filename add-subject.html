@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Subject - TutorTrack</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Load Firebase BEFORE everything else -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="dashboard-body">
 
@@ -22,44 +25,77 @@
     </div>
 
     <div class="main-content">
-        <h1>Add New Subject</h1>
+        <h1>➕ Add New Subject</h1>
         <p><a href="enrollment.html" style="color:#1e40af; text-decoration:none;">← Back to Enrollment</a></p>
 
-        <div style="max-width:500px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <div style="max-width:450px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
             <div style="margin-bottom:20px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Category</label>
-                <input type="text" id="subjectCategory" placeholder="e.g., Mathematics, Science" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Subject Name *</label>
+                <input type="text" id="subjectName" placeholder="e.g. Mathematics, Science..." 
+                    style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box; font-size:15px;">
             </div>
-            <div style="margin-bottom:20px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Subject Name</label>
-                <input type="text" id="subjectName" placeholder="e.g., Algebra" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
-            </div>
-            <div style="display:flex; gap:10px;">
-                <button onclick="saveSubject()" style="background:#1e40af; color:white; border:none; padding:10px 24px; border-radius:4px; cursor:pointer;">Save Subject</button>
-                <a href="enrollment.html" style="background:#e2e8f0; color:#1e293b; border:none; padding:10px 24px; border-radius:4px; text-decoration:none; display:inline-block;">Cancel</a>
-            </div>
+            <!-- ✅ NOW onclick WILL WORK! -->
+            <button onclick="saveSubject()" style="background:#1e40af; color:white; border:none; padding:12px 24px; border-radius:4px; cursor:pointer; font-size:15px; width:100%;">💾 Save Subject</button>
+        </div>
+
+        <h2 style="margin-top:40px;">📚 Subject List</h2>
+        <div id="subjectList" style="margin-top:15px;">
+            <p>Loading...</p>
         </div>
     </div>
 
 <script>
-function saveSubject() {
-    const category = document.getElementById('subjectCategory').value.trim();
+// ✅ COMPAT FIREBASE — NO MODULES!
+const firebaseConfig = {
+  apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
+  authDomain: "tutortrack-374d4.firebaseapp.com",
+  projectId: "tutortrack-374d4",
+  storageBucket: "tutortrack-374d4.appspot.com",
+  messagingSenderId: "541771643374",
+  appId: "1:541771643374:web:5161d381cc527cd5d4b6ff"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ✅ THIS FUNCTION IS GLOBAL — onclick CAN SEE IT!
+async function saveSubject() {
     const name = document.getElementById('subjectName').value.trim();
-    
-    if (!category || !name) {
-        alert('Please fill in both fields.');
+    if (!name) {
+        alert('❌ Please enter a subject name');
         return;
     }
-
-    const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
-    subjects.push({ id: Date.now(), category, name });
-    localStorage.setItem('subjects', JSON.stringify(subjects));
-    
-    alert('✅ Subject Saved!');
-    window.location.href = 'enrollment.html';
+    await db.collection("subjects").add({ name: name });
+    alert('✅ Subject Saved to FIREBASE!');
+    document.getElementById('subjectName').value = '';
+    showSubjects();
 }
+
+async function showSubjects() {
+    const subjectList = document.getElementById('subjectList');
+    const snap = await db.collection("subjects").get();
+    if (snap.empty) {
+        subjectList.innerHTML = '<p style="color:#64748b;">No subjects added yet.</p>';
+        return;
+    }
+    subjectList.innerHTML = '';
+    snap.forEach(doc => {
+        const s = doc.data();
+        subjectList.innerHTML += `
+            <div style="padding:12px 15px; background:#f1f5f9; border-radius:5px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                <strong>${s.name}</strong>
+                <button onclick="deleteSubject('${doc.id}')" style="background:transparent; color:#dc2626; border:none; cursor:pointer; font-size:18px;">✕</button>
+            </div>`;
+    });
+}
+
+async function deleteSubject(id) {
+    if (!confirm('Delete this subject?')) return;
+    await db.collection("subjects").doc(id).delete();
+    showSubjects();
+}
+
+showSubjects();
 </script>
 
 </body>

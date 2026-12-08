@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - TutorTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+    <div style="max-width:420px; margin:60px auto; background:#fff; padding:30px; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+        <h1 style="text-align:center;">📘 TutorTrack</h1>
+        <h2 style="text-align:center;">📝 Create Account</h2>
+
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:bold;">Full Name:</label>
+            <input type="text" id="fullName" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:bold;">Email Address:</label>
+            <input type="email" id="userEmail" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:15px;">
+            <label style="font-weight:bold;">Password:</label>
+            <input type="password" id="userPassword" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="font-weight:bold;">Confirm Password:</label>
+            <input type="password" id="confirmPassword" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+        </div>
+
+        <button onclick="signupNow()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#16a34a; color:white; font-weight:bold; cursor:pointer; font-size:16px;">✅ Create Account</button>
+        
+        <p style="text-align:center; margin-top:20px;">Already have an account? <a href="login.html">Click here to Login!</a></p>
+    </div>
+
+<script>
+let db;
+
+window.onload = function(){
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
+      authDomain: "tutortrack-374d4.firebaseapp.com",
+      projectId: "tutortrack-374d4"
+    };
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+};
+
+function signupNow() {
+    const name = document.getElementById('fullName').value;
+    const email = document.getElementById('userEmail').value;
+    const pass = document.getElementById('userPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    if(!name || !email || !pass || !confirm) {
+        alert('❌ Please fill ALL fields!');
+        return;
+    }
+    if(pass !== confirm) {
+        alert('❌ Passwords do NOT match!');
+        return;
+    }
+    if(pass.length < 6) {
+        alert('❌ Password must be at least 6 characters!');
+        return;
+    }
+
+    db.collection("users").where("email", "==", email).get()
+    .then(function(snapshot) {
+        if(!snapshot.empty) {
+            alert('❌ Email already registered!');
+            return;
+        }
+        db.collection("users").add({
+            fullName: name,
+            email: email,
+            password: pass,
+            createdAt: firebase.firestore.Timestamp.now()
+        }).then(function() {
+            alert('✅ Account created! Please login.');
+            window.location.href = "login.html";
+        });
+    });
+}
+</script>
+
+</body>
+</html>

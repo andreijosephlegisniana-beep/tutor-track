@@ -5,169 +5,173 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Attendance - TutorTrack</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="dashboard-body">
     <div class="sidebar">
-        <h2 class="sidebar-logo">🟦 TutorTrack</h2>
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
         <nav class="sidebar-nav">
-            <a href="dashboard.html" class="nav-link">📑 Dashboard</a>
-            <a href="students.html" class="nav-link">👥 Students</a>
-            <a href="enrollment.html" class="nav-link">📄 Enrollment</a>
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+        
+        <!-- 🔒 LOGOUT BUTTON -->
+        <div style="margin-top:30px; padding:0 15px;">
+            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
+        </div>
+    </div>
+
+
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link active">✅ Attendance</a>
             <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
-            <a href="reports.html" class="nav-link">📝 Reports</a>
-            <a href="profile.html" class="nav-link">👤 Profile & Settings</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
-        <div class="sidebar-footer">
-            <div class="user-avatar">NK</div>
-            <div class="user-info">
-                <p class="user-name">NIKIESY D.</p>
-                <p class="user-role">Tutor since May 2025</p>
-            </div>
-        </div>
     </div>
 
     <div class="main-content">
-        <h1>Attendance</h1>
-        <p id="currentDate"></p>
+        <h1>✅ Attendance</h1>
+        <p>Mark each student as Present, Late, or Absent.</p>
 
-        <div class="form-card" style="margin-bottom:25px;">
-            <h3>Mark Today's Attendance</h3>
-            <p style="color:#64748b; font-size:14px; margin-bottom:15px;">Click the status button for each student</p>
-            
-            <div id="attendanceList">
-                <p style="text-align:center; color:#64748b; padding:20px;">Loading students...</p>
-            </div>
+        <div style="margin-bottom:20px;">
+            <label style="font-weight:bold;">Select Date:</label>
+            <input type="date" id="attendanceDate" style="padding:8px;">
+            <button id="loadAttendanceBtn" style="padding:8px 14px; border:none; border-radius:6px; background:#1e40af; color:white;">Load</button>
         </div>
 
-        <div class="form-card">
-            <h3>Today's Summary</h3>
-            <div class="stats-grid" style="margin-top:20px;">
-                <div class="stat-card">
-                    <h3>Present</h3>
-                    <div class="stat-number" id="presentCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Late</h3>
-                    <div class="stat-number" id="lateCount">0</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Absent</h3>
-                    <div class="stat-number absent" id="absentCount">0</div>
-                </div>
-            </div>
-            <button class="save-btn" onclick="saveAttendance()">💾 Save Today's Attendance</button>
+        <div id="attendanceContainer">
+            <!-- Student attendance rows will load here! -->
         </div>
+
+        <button id="saveAttendanceBtn" style="margin-top:20px; padding:10px 20px; border:none; border-radius:6px; background:#16a34a; color:white;">💾 Save Attendance</button>
     </div>
 
-    <script>
-        const today = new Date().toLocaleDateString('en-US', { 
-            weekday: 'long', 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
+  authDomain: "tutortrack-374d4.firebaseapp.com",
+  projectId: "tutortrack-374d4",
+  storageBucket: "tutortrack-374d4.appspot.com",
+  messagingSenderId: "541771643374",
+  appId: "1:541771643374:web:5161d381cc527cd5d4b6ff"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let studentList = [];
+
+// 📥 LOAD ALL ACTIVE STUDENTS
+function loadStudents() {
+    db.collection("students").onSnapshot(function(snapshot) {
+        studentList = [];
+        snapshot.forEach(function(doc) {
+            const student = doc.data();
+            if(student.archived !== true) {
+                studentList.push({id: doc.id, name: student.name});
+            }
         });
-        document.getElementById('currentDate').textContent = today;
+    });
+}
 
-        let attendanceData = {};
+// 📅 LOAD ATTENDANCE FOR SELECTED DATE
+document.getElementById('loadAttendanceBtn').addEventListener('click', function() {
+    const selectedDate = document.getElementById('attendanceDate').value;
+    const container = document.getElementById('attendanceContainer');
+    container.innerHTML = "";
 
-        function loadStudents() {
-            let students = JSON.parse(localStorage.getItem('students') || '[]');
-            
-            if (students.length === 0) {
-                students = [
-                    { id: 1, name: 'Santos, Juan A.', status: 'active' },
-                    { id: 2, name: 'Dela Cruz, Maria B.', status: 'active' },
-                    { id: 3, name: 'Reyes, Jose C.', status: 'active' },
-                    { id: 4, name: 'Garcia, Ana D.', status: 'active' },
-                    { id: 5, name: 'Martinez, Carlo E.', status: 'active' }
-                ];
-                localStorage.setItem('students', JSON.stringify(students));
+    studentList.forEach(function(student) {
+        const row = document.createElement('div');
+        row.style.background = '#ffffff';
+        row.style.padding = '15px';
+        row.style.borderRadius = '8px';
+        row.style.marginBottom = '12px';
+        row.style.display = 'flex';
+        row.style.justifyContent = 'space-between';
+        row.style.alignItems = 'center';
+
+        row.innerHTML = `
+            <span style="font-weight:bold;">${student.name}</span>
+            <select class="attendanceSelect" data-studentid="${student.id}" style="padding:6px;">
+                <option value="present">✅ Present</option>
+                <option value="late">⏰ Late</option>
+                <option value="absent">❌ Absent</option>
+            </select>
+        `;
+        container.appendChild(row);
+    });
+
+    // 📥 CHECK IF THERE IS ALREADY SAVED ATTENDANCE FOR THIS DATE
+    db.collection("attendance").doc(selectedDate).get().then(function(doc) {
+        if(doc.exists) {
+            const savedData = doc.data();
+            for(const studentId in savedData) {
+                const selectBox = document.querySelector(`.attendanceSelect[data-studentid="${studentId}"]`);
+                if(selectBox) {
+                    selectBox.value = savedData[studentId];
+                }
             }
-
-            const activeStudents = students.filter(s => s.status === 'active');
-            const container = document.getElementById('attendanceList');
-
-            if (activeStudents.length === 0) {
-                container.innerHTML = '<p style="text-align:center; color:#64748b;">No active students found.</p>';
-                return;
-            }
-
-            container.innerHTML = activeStudents.map(student => `
-                <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid #f1f5f9;">
-                    <div><strong>${student.name}</strong></div>
-                    <div style="display:flex; gap:8px;">
-                        <button 
-                            class="status-btn present" 
-                            id="btn-${student.id}-present"
-                            onclick="setStatus(${student.id}, 'present')"
-                            style="padding:6px 16px; border:none; border-radius:4px; cursor:pointer; background:#dcfce7; color:#166534; font-weight:500; transition:all 0.2s;">
-                            Present
-                        </button>
-                        <button 
-                            class="status-btn late" 
-                            id="btn-${student.id}-late"
-                            onclick="setStatus(${student.id}, 'late')"
-                            style="padding:6px 16px; border:none; border-radius:4px; cursor:pointer; background:#fef3c7; color:#92400e; font-weight:500; transition:all 0.2s;">
-                            Late
-                        </button>
-                        <button 
-                            class="status-btn absent" 
-                            id="btn-${student.id}-absent"
-                            onclick="setStatus(${student.id}, 'absent')"
-                            style="padding:6px 16px; border:none; border-radius:4px; cursor:pointer; background:#fee2e2; color:#dc2626; font-weight:500; transition:all 0.2s;">
-                            Absent
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-
-            updateSummary();
         }
+    });
+});
 
-        function setStatus(studentId, status) {
-            document.querySelectorAll(#btn-${studentId}-present, #btn-${studentId}-late, #btn-${studentId}-absent).forEach(btn => {
-                btn.style.boxShadow = 'none';
-                btn.style.transform = 'scale(1)';
-            });
-            const activeBtn = document.getElementById(btn-${studentId}-${status});
-            activeBtn.style.boxShadow = '0 0 0 2px #2563eb';
-            activeBtn.style.transform = 'scale(1.03)';
-            attendanceData[studentId] = status;
-            updateSummary();
-        }
+// 💾 SAVE THE ATTENDANCE TO FIREBASE
+document.getElementById('saveAttendanceBtn').addEventListener('click', function() {
+    const selectedDate = document.getElementById('attendanceDate').value;
+    if(!selectedDate) {
+        alert('❌ Please select a date first!');
+        return;
+    }
 
-        function updateSummary() {
-            const counts = { present: 0, late: 0, absent: 0 };
-            Object.values(attendanceData).forEach(status => counts[status]++);
-            document.getElementById('presentCount').textContent = counts.present;
-            document.getElementById('lateCount').textContent = counts.late;
-            document.getElementById('absentCount').textContent = counts.absent;
-        }
+    const attendanceData = {};
+    document.querySelectorAll('.attendanceSelect').forEach(function(select) {
+        const studentId = select.getAttribute('data-studentid');
+        attendanceData[studentId] = select.value;
+    });
 
-        function saveAttendance() {
-            if (Object.keys(attendanceData).length === 0) {
-                alert('⚠️ Please mark attendance for at least one student first!');
-                return;
-            }
-            const history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
-            history.unshift({
-                date: today,
-                timestamp: new Date().toISOString(),
-                records: attendanceData
-            });
-            localStorage.setItem('attendanceHistory', JSON.stringify(history));
-            alert('✅ Attendance saved successfully!');
-            attendanceData = {};
-            loadStudents();
-        }
+    db.collection("attendance").doc(selectedDate).set(attendanceData).then(function() {
+        alert('✅ Attendance saved successfully!');
+    });
+});
 
-        window.onload = loadStudents;
-    </script>
+// 🏃 RUN ON PAGE LOAD
+loadStudents();
+</script>
+<script>
+// 👤 SHOW LOGGED IN USER
+const currentUser = localStorage.getItem("currentUser");
+if(currentUser) {
+    document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
+}
 
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+// 🔒 LOGOUT FUNCTION
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    if(confirm('Are you sure you want to log out?')) {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+});
+</script>
+
+</body>
+
 
 </body>
 </html>
+
+

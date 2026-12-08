@@ -5,151 +5,175 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports - TutorTrack</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Libraries for PDF Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body class="dashboard-body">
     <div class="sidebar">
-        <h2 class="sidebar-logo">🟦 TutorTrack</h2>
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
         <nav class="sidebar-nav">
-            <a href="dashboard.html" class="nav-link">📑 Dashboard</a>
-            <a href="students.html" class="nav-link">👥 Students</a>
-            <a href="enrollment.html" class="nav-link">📄 Enrollment</a>
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link">✅ Attendance</a>
             <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
-            <a href="reports.html" class="nav-link active">📝 Reports</a>
-            <a href="profile.html" class="nav-link">👤 Profile & Settings</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
-        <div class="sidebar-footer">
-            <div class="user-avatar">NK</div>
-            <div class="user-info">
-                <p class="user-name">NIKIESY D.</p>
-                <p class="user-role">Tutor since May 2025</p>
-            </div>
+        
+        <!-- 🔒 LOGOUT BUTTON -->
+        <div style="margin-top:30px; padding:0 15px;">
+            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
         </div>
+    </div>
+
+
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link active">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
     </div>
 
     <div class="main-content">
-        <h1>Reports</h1>
-        <p>Generate and download student records as PDF files.</p>
+        <h1>📄 Reports</h1>
+        <p>Select a student to generate their complete full report PDF!</p>
 
-        <!-- Report Options -->
-        <div class="report-options">
-            <div class="form-card">
-                <h3>Report Settings</h3>
-                <div class="form-group">
-                    <label>Report Type</label>
-                    <select id="reportType">
-                        <option value="all">All Active Students</option>
-                        <option value="archived">Archived Students</option>
-                        <option value="allSubjects">Subject Enrollment Summary</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Report Title</label>
-                    <input type="text" id="reportTitle" value="TutorTrack - Student Records Report">
-                </div>
-                <button class="save-btn" onclick="generateReport()">👁️ Preview Report</button>
-                <button class="action-btn" onclick="downloadPDF()">📥 Download as PDF</button>
-            </div>
-        </div>
-
-        <!-- Report Preview Area -->
-        <div id="reportPreview" class="report-preview">
-            <div style="text-align:center; color:#64748b; padding:40px;">
-                Select a report type and click "Preview Report" above.
-            </div>
+        <div style="margin-bottom:20px;">
+            <label style="font-weight:bold;">Choose Student:</label>
+            <select id="reportStudentSelect" style="padding:8px; min-width:250px;">
+                <option value="">-- Select Student --</option>
+            </select>
+            <button id="downloadPdfBtn" style="margin-left:10px; padding:8px 16px; border:none; border-radius:6px; background:#16a34a; color:white;">📥 Download Complete PDF Report</button>
         </div>
     </div>
 
-    <script>
-        let currentReportContent = '';
-        const subjects = JSON.parse(localStorage.getItem('subjects') || '[]');
-        const students = JSON.parse(localStorage.getItem('students') || '[]');
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
+  authDomain: "tutortrack-374d4.firebaseapp.com",
+  projectId: "tutortrack-374d4",
+  storageBucket: "tutortrack-374d4.appspot.com",
+  messagingSenderId: "541771643374",
+  appId: "1:541771643374:web:5161d381cc527cd5d4b6ff"
+};
 
-        function getSubjectNames(idArray) {
-            return idArray.map(id => {
-                const s = subjects.find(x => x.id === id);
-                return s ? s.name : 'Unknown';
-            }).join(', ');
-        }
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const { jsPDF } = window.jspdf;
 
-        function generateReport() {
-            const reportType = document.getElementById('reportType').value;
-            const reportTitle = document.getElementById('reportTitle').value;
-            const dateGenerated = new Date().toLocaleString();
-            
-            let filteredStudents = [];
-            let summaryNote = '';
+let allStudents = {};
 
-            if (reportType === 'all') {
-                filteredStudents = students.filter(s => s.status === 'active');
-                summaryNote = 'Active Students';
-            } else if (reportType === 'archived') {
-                filteredStudents = students.filter(s => s.status === 'archived');
-                summaryNote = 'Archived/Inactive Students';
-            } else if (reportType === 'allSubjects') {
-                filteredStudents = students.filter(s => s.status === 'active');
-                summaryNote = 'Subject Enrollment Summary';
-            }
+// 📥 LOAD ALL ACTIVE STUDENTS INTO THE DROPDOWN
+db.collection("students").onSnapshot(function(snapshot) {
+    const selectBox = document.getElementById('reportStudentSelect');
+    selectBox.innerHTML = `<option value="">-- Select Student --</option>`;
+    allStudents = {};
 
-            currentReportContent = `
-                <div class="pdf-header">
-                    <h2>${reportTitle}</h2>
-                    <p>Generated by: NIKIESY D. | Date: ${dateGenerated}</p>
-                    <p style="color:#64748b;">Category: ${summaryNote}</p>
-                </div>
-                <hr style="border:1px solid #ddd; margin:15px 0;">
-            `;
+    snapshot.forEach(function(doc) {
+        const student = doc.data();
+        if(student.archived === true) return;
 
-            if (filteredStudents.length === 0) {
-                currentReportContent += <p style="text-align:center; color:#64748b; padding:20px;">No records found for this category.</p>;
-            } else {
-                filteredStudents.forEach((s, index) => {
-                    currentReportContent += `
-                        <div class="student-record">
-                            <h4>#${index + 1} — ${s.name}</h4>
-                            <p><strong>Birthday:</strong> ${s.birthday || 'N/A'} | <strong>Age:</strong> ${s.age || 'N/A'}</p>
-                            <p><strong>Address:</strong> ${s.address || 'N/A'}</p>
-                            <p><strong>Guardian:</strong> ${s.guardianName || 'N/A'} | <strong>Contact:</strong> ${s.guardianContact || 'N/A'}</p>
-                            <p><strong>Enrolled Subjects:</strong> ${getSubjectNames(s.subjects) || 'None'}</p>
-                            <p><strong>Enrollment Date:</strong> ${s.enrolledDate || 'N/A'}</p>
-                            <hr style="border:none; border-top:1px dashed #ddd; margin:10px 0;">
-                        </div>
-                    `;
-                });
-                currentReportContent += <p style="text-align:right; margin-top:20px; font-size:13px; color:#64748b;">Total Records: ${filteredStudents.length}</p>;
-            }
+        allStudents[doc.id] = student;
+        const option = document.createElement('option');
+        option.value = doc.id;
+        option.textContent = student.name;
+        selectBox.appendChild(option);
+    });
+});
 
-            document.getElementById('reportPreview').innerHTML = currentReportContent;
-        }
+// 📥 GENERATE THE FULL COMPLETE PDF REPORT
+document.getElementById('downloadPdfBtn').addEventListener('click', function() {
+    const selectedStudentId = document.getElementById('reportStudentSelect').value;
+    if(!selectedStudentId) {
+        alert('❌ Please select a student first!');
+        return;
+    }
 
-        function downloadPDF() {
-            const reportTitle = document.getElementById('reportTitle').value || 'TutorTrack-Report';
-            const previewArea = document.getElementById('reportPreview');
+    const student = allStudents[selectedStudentId];
+    const doc = new jsPDF();
 
-            if (previewArea.innerHTML.includes('Select a report type')) {
-                alert('⚠️ Please click "Preview Report" first before downloading!');
-                return;
-            }
+    doc.setFontSize(22);
+    doc.text("TutorTrack Complete Student Report", 105, 20, {align:"center"});
 
-            const opt = {
-                margin: 15,
-                filename: ${reportTitle.replace(/[^a-z0-9]/gi, '-')}.pdf,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
+    doc.setFontSize(14);
+    doc.text("Student Name: " + student.name, 20, 40);
+    doc.text("Birthday: " + student.birthday, 20, 52);
+    doc.text("Age: " + student.age, 20, 64);
+    doc.text("Address: " + student.address, 20, 76);
+    doc.text("Guardian's Name: " + student.guardianName, 20, 88);
+    doc.text("Guardian's Contact: " + student.guardianContact, 20, 100);
 
-            html2pdf().set(opt).from(previewArea).save().then(() => {
-                alert('✅ Report downloaded successfully! Check your Downloads folder.');
+    doc.text("Enrolled Subjects:", 20, 115);
+    let y = 127;
+    student.subjects.forEach(function(subj) {
+        doc.text("- " + subj.name, 30, y);
+        y += 12;
+    });
+
+    // 📚 LOAD AND ADD GRADES / ACTIVITIES
+    db.collection("grades").where("studentId", "==", selectedStudentId).get().then(function(gradeSnapshot) {
+        doc.text("Activities & Grades:", 20, y + 15);
+        y += 27;
+        gradeSnapshot.forEach(function(gradeDoc) {
+            const grade = gradeDoc.data();
+            doc.text("Subject: " + grade.subject, 20, y);
+            doc.text("Activity: " + grade.activity, 30, y + 12);
+            doc.text("Score: " + grade.score, 30, y + 24);
+            y += 40;
+        });
+
+        // ✅ LOAD AND ADD ATTENDANCE RECORDS
+        db.collection("attendance").get().then(function(attendanceSnapshot) {
+            doc.text("Attendance Records:", 20, y + 15);
+            y += 27;
+            attendanceSnapshot.forEach(function(attDoc) {
+                const attendanceData = attDoc.data();
+                const status = attendanceData[selectedStudentId];
+                let statusText = "";
+                if(status === "present") statusText = "✅ Present";
+                else if(status === "late") statusText = "⏰ Late";
+                else if(status === "absent") statusText = "❌ Absent";
+
+                doc.text(attDoc.id + ": " + statusText, 20, y);
+                y += 12;
             });
-        }
-    </script>
 
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+            doc.save(student.name + "_Complete_Report.pdf");
+        });
+    });
+});
+</script>
+<script>
+// 👤 SHOW LOGGED IN USER
+const currentUser = localStorage.getItem("currentUser");
+if(currentUser) {
+    document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
+}
+
+// 🔒 LOGOUT FUNCTION
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    if(confirm('Are you sure you want to log out?')) {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+});
+</script>
+
+</body>
+
 
 </body>
 </html>
+

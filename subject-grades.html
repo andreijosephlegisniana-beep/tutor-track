@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subject & Grades - TutorTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="dashboard-body">
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link active">📚 Subjects & Grades</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <h1 style="text-align:center;">📚 Subjects, Activities & Grades</h1>
+        <p style="text-align:center;">Record student activities and grades.</p>
+
+        <div style="max-width:500px; margin: 30px auto 0 auto;">
+            <div style="margin-bottom:20px;">
+                <label style="font-weight:bold;">Select Student:</label>
+                <select id="gradeStudentSelect" style="width:100%; padding:8px; box-sizing:border-box;">
+                    <option value="">-- Select Student --</option>
+                </select>
+                <button id="loadStudentGradesBtn" style="margin-top:10px; width:100%; padding:10px; border:none; border-radius:6px; background:#1e40af; color:white;">Load</button>
+            </div>
+
+            <div id="gradeContainer" style="display:none;">
+                <h3 id="selectedStudentName" style="text-align:center;"></h3>
+                <div style="background:#fff; padding:18px; border-radius:10px; margin-bottom:20px;">
+                    <h4 style="margin-top:0;">➕ Add New Activity / Grade</h4>
+                    <div style="margin-bottom:10px;">
+                        <label>Activity Name:</label>
+                        <input type="text" id="activityName" style="width:100%; padding:8px; box-sizing:border-box;">
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label>Subject:</label>
+                        <select id="activitySubject" style="width:100%; padding:8px; box-sizing:border-box;">
+                            <option value="">-- Select Subject --</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label>Score:</label>
+                        <input type="number" id="activityScore" style="width:100%; padding:8px; box-sizing:border-box;">
+                    </div>
+                    <button id="saveGradeBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#16a34a; color:white;">💾 Save Activity & Grade</button>
+                </div>
+
+                <h4>📋 Saved Activities & Grades</h4>
+                <div id="gradeList"></div>
+            </div>
+        </div>
+    </div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
+  authDomain: "tutortrack-374d4.firebaseapp.com",
+  projectId: "tutortrack-374d4",
+  storageBucket: "tutortrack-374d4.appspot.com",
+  messagingSenderId: "541771643374",
+  appId: "1:541771643374:web:5161d381cc527cd5d4b6ff"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentStudentId = "";
+
+// 📥 LOAD ALL ACTIVE STUDENTS INTO DROPDOWN
+db.collection("students").onSnapshot(function(snapshot) {
+    const selectBox = document.getElementById('gradeStudentSelect');
+    selectBox.innerHTML = `<option value="">-- Select Student --</option>`;
+
+    snapshot.forEach(function(doc) {
+        const student = doc.data();
+        if(student.archived === true) return;
+
+        const option = document.createElement('option');
+        option.value = doc.id;
+        option.textContent = student.name;
+        selectBox.appendChild(option);
+    });
+});
+
+// 📥 LOAD ALL SAVED SUBJECTS INTO SUBJECT DROPDOWN
+function loadSubjects() {
+    db.collection("subjects").onSnapshot(function(snapshot) {
+        const subjectSelect = document.getElementById('activitySubject');
+        subjectSelect.innerHTML = `<option value="">-- Select Subject --</option>`;
+
+        snapshot.forEach(function(doc) {
+            const subject = doc.data();
+            const option = document.createElement('option');
+            option.value = subject.name;
+            option.textContent = subject.name;
+            subjectSelect.appendChild(option);
+        });
+    });
+}
+
+// 📥 LOAD THE SELECTED STUDENT'S GRADES
+document.getElementById('loadStudentGradesBtn').addEventListener('click', function() {
+    currentStudentId = document.getElementById('gradeStudentSelect').value;
+    if(!currentStudentId) {
+        alert('❌ Please select a student first!');
+        return;
+    }
+
+    document.getElementById('gradeContainer').style.display = 'block';
+
+    db.collection("students").doc(currentStudentId).get().then(function(doc) {
+        const student = doc.data();
+        document.getElementById('selectedStudentName').textContent = "Student: " + student.name;
+    });
+
+    loadSubjects();
+    loadGrades();
+});
+
+function loadGrades() {
+    db.collection("grades").where("studentId", "==", currentStudentId).onSnapshot(function(snapshot) {
+        const gradeList = document.getElementById('gradeList');
+        gradeList.innerHTML = "";
+
+        snapshot.forEach(function(doc) {
+            const grade = doc.data();
+            const gradeBox = document.createElement('div');
+            gradeBox.style.background = '#ffffff';
+            gradeBox.style.padding = '14px';
+            gradeBox.style.borderRadius = '8px';
+            gradeBox.style.marginBottom = '12px';
+
+            gradeBox.innerHTML = `
+                <p><strong>📚 Subject:</strong> ${grade.subject}</p>
+                <p><strong>📝 Activity:</strong> ${grade.activity}</p>
+                <p><strong>🏆 Score:</strong> ${grade.score}</p>
+            `;
+            gradeList.appendChild(gradeBox);
+        });
+    });
+}
+
+// 💾 SAVE NEW ACTIVITY & GRADE TO FIREBASE
+document.getElementById('saveGradeBtn').addEventListener('click', function() {
+    const activity = document.getElementById('activityName').value;
+    const subject = document.getElementById('activitySubject').value;
+    const score = document.getElementById('activityScore').value;
+
+    if(!activity || !subject || !score) {
+        alert('❌ Please fill in all fields!');
+        return;
+    }
+
+    db.collection("grades").add({
+        studentId: currentStudentId,
+        activity: activity,
+        subject: subject,
+        score: score
+    }).then(function() {
+        alert('✅ Activity and Grade saved successfully!');
+        document.getElementById('activityName').value = "";
+        document.getElementById('activitySubject').value = "";
+        document.getElementById('activityScore').value = "";
+    });
+});
+</script>
+
+</body>
+</html>
+

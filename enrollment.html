@@ -7,6 +7,27 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body class="dashboard-body">
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+        
+        <!-- 🔒 LOGOUT BUTTON -->
+        <div style="margin-top:30px; padding:0 15px;">
+            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
+        </div>
+    </div>
+
+
 
     <div class="sidebar">
         <h2 class="sidebar-logo">📘 TutorTrack</h2>
@@ -61,6 +82,85 @@ function renderSubjects() {
 
 renderSubjects();
 </script>
+
+<!-- Firebase -->
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+<script type="module" src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js"></script>
+<script type="module" src="firebase-config.js"></script>
+
+<script type="module">
+  import { getFirestore, collection, addDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { app } from "firebase-config.js";
+  
+  const db = getFirestore(app);
+  window.db = db; // make it available to your existing buttons
+
+  // Load subjects into dropdown
+  window.loadSubjects = async function() {
+    const subjectSelect = document.getElementById('studentSubject');
+    if (!subjectSelect) return;
+    subjectSelect.innerHTML = '<option value="">-- Select a subject --</option>';
+    const snap = await getDocs(collection(db, "subjects"));
+    snap.forEach(doc => {
+      const opt = document.createElement('option');
+      opt.value = doc.id;
+      opt.textContent = doc.data().name;
+      subjectSelect.appendChild(opt);
+    });
+  };
+
+  // Save Subject
+  window.saveSubject = async function() {
+    const name = document.getElementById('subjectName').value;
+    if (!name) { alert('Please enter subject name'); return; }
+    await addDoc(collection(db, "subjects"), { name: name });
+    alert('✅ Subject saved!');
+    document.getElementById('subjectName').value = '';
+    loadSubjects();
+  };
+
+  // Save Student
+  window.saveStudent = async function() {
+    const name = document.getElementById('studentName').value;
+    if (!name) { alert('Please enter student name'); return; }
+    
+    await addDoc(collection(db, "students"), {
+      name: document.getElementById('studentName').value,
+      birthday: document.getElementById('studentBirthday')?.value || '',
+      age: document.getElementById('studentAge')?.value || '',
+      address: document.getElementById('studentAddress')?.value || '',
+      guardianName: document.getElementById('guardianName')?.value || '',
+      guardianContact: document.getElementById('guardianContact')?.value || '',
+      subjectId: document.getElementById('studentSubject')?.value || '',
+      enrolledAt: new Date()
+    });
+    alert('✅ Student Saved! Go to Students page to view');
+    
+    // Clear form
+    document.getElementById('studentForm')?.reset();
+  };
+
+  // Load subjects when page opens
+  loadSubjects();
+</script>
+<script>
+// 👤 SHOW LOGGED IN USER
+const currentUser = localStorage.getItem("currentUser");
+if(currentUser) {
+    document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
+}
+
+// 🔒 LOGOUT FUNCTION
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    if(confirm('Are you sure you want to log out?')) {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+});
+</script>
+
+</body>
+
 
 </body>
 </html>

@@ -5,100 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Attendance History - TutorTrack</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body class="dashboard-body">
     <div class="sidebar">
-        <h2 class="sidebar-logo">🟦 TutorTrack</h2>
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
         <nav class="sidebar-nav">
-            <a href="dashboard.html" class="nav-link">📑 Dashboard</a>
-            <a href="students.html" class="nav-link">👥 Students</a>
-            <a href="enrollment.html" class="nav-link">📄 Enrollment</a>
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
+            <a href="attendance.html" class="nav-link">✅ Attendance</a>
+            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
+        </nav>
+        
+        <!-- 🔒 LOGOUT BUTTON -->
+        <div style="margin-top:30px; padding:0 15px;">
+            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
+        </div>
+    </div>
+
+
+
+    <div class="sidebar">
+        <h2 class="sidebar-logo">📘 TutorTrack</h2>
+        <nav class="sidebar-nav">
+            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
+            <a href="students.html" class="nav-link">👤 Students</a>
+            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link">✅ Attendance</a>
             <a href="attendance-history.html" class="nav-link active">📅 Attendance History</a>
-            <a href="reports.html" class="nav-link">📝 Reports</a>
-            <a href="profile.html" class="nav-link">👤 Profile & Settings</a>
+            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
-        <div class="sidebar-footer">
-            <div class="user-avatar">NK</div>
-            <div class="user-info">
-                <p class="user-name">NIKIESY D.</p>
-                <p class="user-role">Tutor since May 2025</p>
+    </div>
+
+    <div class="main-content">
+        <h1>📅 Attendance History</h1>
+        <p>Here is the list of all saved attendance dates. Click any date to view the full attendance!</p>
+
+        <div id="historyContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; margin-top: 20px;">
+            <!-- Date boxes will load here! -->
+        </div>
+    </div>
+
+    <!-- 📄 ATTENDANCE DETAIL POPUP -->
+    <div id="historyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 25px; border-radius: 10px; width: 450px; max-height: 90vh; overflow-y: auto;">
+            <h2 id="historyDateTitle"></h2>
+            <hr>
+            <div id="historyContent"></div>
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+                <button id="closeHistoryBtn" style="padding:8px 16px; border:none; border-radius:6px; background:#9ca3af; color:white;">Close</button>
             </div>
         </div>
     </div>
 
-    <div class="main-content">
-        <h1>Attendance History</h1>
-        <p>View past attendance records.</p>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
+  authDomain: "tutortrack-374d4.firebaseapp.com",
+  projectId: "tutortrack-374d4",
+  storageBucket: "tutortrack-374d4.appspot.com",
+  messagingSenderId: "541771643374",
+  appId: "1:541771643374:web:5161d381cc527cd5d4b6ff"
+};
 
-        <div id="historyContainer">
-            <p style="text-align:center; color:#64748b; padding:40px;">Loading history...</p>
-        </div>
-    </div>
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
 
-    <script>
-        const sampleStudents = [
-            { id: 1, name: 'Santos, Juan A.' },
-            { id: 2, name: 'Dela Cruz, Maria B.' },
-            { id: 3, name: 'Reyes, Jose C.' },
-            { id: 4, name: 'Garcia, Ana D.' },
-            { id: 5, name: 'Martinez, Carlo E.' }
-        ];
+const historyModal = document.getElementById('historyModal');
 
-        const sampleHistory = [
-            {
-                date: 'October 28, 2026',
-                label: '📅 Last Month',
-                records: { 1: 'present', 2: 'present', 3: 'absent', 4: 'present', 5: 'late' }
-            },
-            {
-                date: 'November 26, 2026',
-                label: '📅 Last Week',
-                records: { 1: 'present', 2: 'late', 3: 'present', 4: 'present', 5: 'present' }
-            }
-        ];
+// 📥 LOAD ALL SAVED ATTENDANCE DATES
+db.collection("attendance").onSnapshot(function(snapshot) {
+    const container = document.getElementById('historyContainer');
+    container.innerHTML = "";
 
-        function getStatusBadge(status) {
-            const styles = {
-                present: 'background:#dcfce7; color:#166534;',
-                late: 'background:#fef3c7; color:#92400e;',
-                absent: 'background:#fee2e2; color:#dc2626;'
-            };
-            return <span style="padding:2px 8px; border-radius:12px; font-size:12px; font-weight:500; ${styles[status]}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>;
-        }
+    snapshot.forEach(function(doc) {
+        const attendanceDate = doc.id;
 
-        function renderHistory() {
-            let history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
-            if (history.length === 0) history = sampleHistory;
-            const container = document.getElementById('historyContainer');
-            if (history.length === 0) {
-                container.innerHTML = '<p style="text-align:center; color:#64748b; padding:40px;">No attendance records yet.</p>';
-                return;
-            }
-            container.innerHTML = history.map(entry => `
-                <div class="category-group">
-                    <h3>${entry.label || '📅'} ${entry.date}</h3>
-                    <div style="margin-top:12px;">
-                        ${sampleStudents.map(student => {
-                            const status = entry.records[student.id] || '—';
-                            return `
-                                <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f9fafb;">
-                                    <span>${student.name}</span>
-                                    ${status !== '—' ? getStatusBadge(status) : '<span style="color:#9ca3af; font-size:13px;">No record</span>'}
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                </div>
-            `).join('');
-        }
+        // 📦 DATE BOX / CARD
+        const dateCard = document.createElement('div');
+        dateCard.style.background = '#ffffff';
+        dateCard.style.padding = '18px';
+        dateCard.style.borderRadius = '10px';
+        dateCard.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+        dateCard.style.cursor = 'pointer';
 
-        window.onload = renderHistory;
-    </script>
+        dateCard.innerHTML = `
+            <h3 style="margin-top:0; color:#1e40af;">📅 ${attendanceDate}</h3>
+            <p>Click to view full attendance!</p>
+        `;
 
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
+        // 👆 OPEN ATTENDANCE DETAILS POPUP
+        dateCard.addEventListener('click', function() {
+            document.getElementById('historyDateTitle').textContent = "Attendance for: " + attendanceDate;
+            const contentBox = document.getElementById('historyContent');
+            contentBox.innerHTML = "";
+
+            doc.ref.get().then(function(fullDoc) {
+                const attendanceData = fullDoc.data();
+
+                db.collection("students").get().then(function(studentSnapshot) {
+                    studentSnapshot.forEach(function(studentDoc) {
+                        const student = studentDoc.data();
+                        if(student.archived === true) return;
+
+                        const status = attendanceData[studentDoc.id];
+                        let statusText = "";
+                        if(status === "present") statusText = "✅ Present";
+                        else if(status === "late") statusText = "⏰ Late";
+                        else if(status === "absent") statusText = "❌ Absent";
+
+                        const studentRow = document.createElement('p');
+                        studentRow.innerHTML = `<strong>${student.name}:</strong> ${statusText}`;
+                        contentBox.appendChild(studentRow);
+                    });
+                });
+            });
+
+            historyModal.style.display = 'flex';
+        });
+
+        container.appendChild(dateCard);
+    });
+});
+
+// ❌ CLOSE ATTENDANCE HISTORY POPUP
+document.getElementById('closeHistoryBtn').addEventListener('click', function() {
+    historyModal.style.display = 'none';
+});
+</script>
+<script>
+// 👤 SHOW LOGGED IN USER
+const currentUser = localStorage.getItem("currentUser");
+if(currentUser) {
+    document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
+}
+
+// 🔒 LOGOUT FUNCTION
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    if(confirm('Are you sure you want to log out?')) {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+});
+</script>
+
+</body>
+
 
 </body>
 </html>
+

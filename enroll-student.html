@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
 </head>
 <body class="dashboard-body">
 
@@ -29,6 +30,13 @@
 
         <div style="max-width:500px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
             
+            <!-- 📷 STUDENT PHOTO UPLOAD — ADDED HERE -->
+            <div style="margin-bottom:15px;">
+                <label style="display:block; margin-bottom:6px; font-weight:500;">Student Photo</label>
+                <input type="file" id="studentPhoto" accept="image/*" 
+                    style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box; background:white;">
+            </div>
+
             <div style="margin-bottom:15px;">
                 <label style="display:block; margin-bottom:6px; font-weight:500;">Full Name *</label>
                 <input type="text" id="studentName" placeholder="Enter full name" 
@@ -94,6 +102,7 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
+const storage = firebase.storage();
 
 // 🧮 AUTO AGE CALCULATION
 document.getElementById('birthday').addEventListener('change', function() {
@@ -107,7 +116,7 @@ document.getElementById('birthday').addEventListener('change', function() {
     document.getElementById('age').value = age;
 });
 
-// 🔥 ENROLL BUTTON
+// 🔥 ENROLL BUTTON WITH PHOTO UPLOAD
 document.getElementById('enrollBtn').addEventListener('click', function () {
     const name = document.getElementById('studentName').value.trim();
     const birthday = document.getElementById('birthday').value;
@@ -115,6 +124,7 @@ document.getElementById('enrollBtn').addEventListener('click', function () {
     const address = document.getElementById('address').value.trim();
     const guardianName = document.getElementById('guardianName').value.trim();
     const guardianContact = document.getElementById('guardianContact').value.trim();
+    const photoFile = document.getElementById('studentPhoto').files[0];
     
     const selectedCheckboxes = document.querySelectorAll('input[name="subj"]:checked');
     const selectedSubjects = Array.from(selectedCheckboxes).map(cb => ({
@@ -131,22 +141,44 @@ document.getElementById('enrollBtn').addEventListener('click', function () {
         return;
     }
 
-    db.collection("students").add({
-        name: name,
-        birthday: birthday,
-        age: age,
-        address: address,
-        guardianName: guardianName,
-        guardianContact: guardianContact,
-        subjects: selectedSubjects,
-        photoUrl: "",
-        enrolledAt: new Date()
-    }).then(function() {
-        alert('✅ Student Enrolled Successfully! Now going to Students page...');
-        window.location.href = 'students.html';
-    });
+    // Function to save student data to Firestore
+    function saveStudent(photoUrl = "") {
+        db.collection("students").add({
+            name: name,
+            birthday: birthday,
+            age: age,
+            address: address,
+            guardianName: guardianName,
+            guardianContact: guardianContact,
+            subjects: selectedSubjects,
+            photoUrl: photoUrl,
+            enrolledAt: new Date()
+        }).then(function() {
+            alert('✅ Student Enrolled Successfully! Now going to Students page...');
+            window.location.href = 'students.html';
+        }).catch(function(error) {
+            alert('❌ Error saving student: ' + error.message);
+        });
+    }
+
+    // If photo is selected — upload first, then save
+    if (photoFile) {
+        const photoRef = storage.ref('student-photos/' + Date.now() + '_' + name);
+        photoRef.put(photoFile).then(function(snapshot) {
+            return snapshot.ref.getDownloadURL();
+        }).then(function(downloadURL) {
+            saveStudent(downloadURL);
+        }).catch(function(error) {
+            alert('⚠️ Photo upload failed, but saving student without photo...');
+            saveStudent("");
+        });
+    } else {
+        // No photo selected — save directly
+        saveStudent("");
+    }
 });
 </script>
 
 </body>
 </html>
+

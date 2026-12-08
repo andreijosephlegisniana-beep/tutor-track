@@ -26,7 +26,7 @@
         </nav>
         
         <div style="margin-top:30px; padding:0 15px;">
-            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
+            <button onclick="logout()" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
         </div>
     </div>
 
@@ -68,11 +68,6 @@
                 <button id="saveChangesBtn" style="padding:10px 25px; border:none; border-radius:6px; background:#2563eb; color:#fff; font-weight:bold; cursor:pointer;">💾 Save Changes</button>
             </div>
         </div>
-
-        <div style="margin-top:25px; background:#fff; padding:25px; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-            <h3 style="font-size:18px; font-weight:bold; margin:0 0 5px 0;">Notifications</h3>
-            <p style="color:#6b7280; font-size:14px; margin:0;">Choose what you want to be notified about.</p>
-        </div>
     </div>
 
 <script>
@@ -92,12 +87,10 @@ const storage = firebase.storage();
 const currentUserEmail = localStorage.getItem("currentUser");
 let userDocId = localStorage.getItem("currentUserId") || "";
 
-// Show email in sidebar
 if(currentUserEmail) {
     document.getElementById("loggedInUserName").textContent = "👤 " + currentUserEmail;
 }
 
-// Load user data including profile photo
 function loadUserData() {
     if(!currentUserEmail) return;
     
@@ -108,27 +101,22 @@ function loadUserData() {
                 userDocId = doc.id;
                 const userData = doc.data();
                 
-                // Name
                 const displayName = userData.fullName || currentUserEmail;
                 document.getElementById("profileName").textContent = displayName;
                 document.getElementById("displayName").value = displayName;
                 
-                // Email
                 if(userData.email) {
                     document.getElementById("emailAddress").value = userData.email;
                 }
                 
-                // Profile Photo — if saved, show it
                 if(userData.profilePhotoURL) {
                     document.getElementById("profileAvatar").innerHTML = 
                         `<img src="${userData.profilePhotoURL}" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">`;
                 } else {
-                    // Show initials if no photo
                     const initials = displayName.substring(0, 2).toUpperCase();
                     document.getElementById("profileAvatar").textContent = initials;
                 }
                 
-                // Join date
                 if(userData.createdAt) {
                     const joinDate = new Date(userData.createdAt.toDate());
                     const monthYear = joinDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
@@ -141,7 +129,6 @@ function loadUserData() {
 
 loadUserData();
 
-// 📷 Upload & Save Profile Photo
 document.getElementById('changePhotoBtn').addEventListener('click', function() {
     document.getElementById('profilePictureInput').click();
 });
@@ -153,18 +140,14 @@ document.getElementById('profilePictureInput').addEventListener('change', functi
     document.getElementById('uploadStatus').style.display = 'block';
     document.getElementById('uploadStatus').textContent = '⏳ Uploading...';
 
-    // Upload to Firebase Storage
     const storageRef = storage.ref('profile-photos/' + userDocId + '.jpg');
     storageRef.put(file).then(function(snapshot) {
-        // Get the public URL
         return snapshot.ref.getDownloadURL();
     }).then(function(downloadURL) {
-        // Save URL to user's Firestore document
         return db.collection("users").doc(userDocId).update({
             profilePhotoURL: downloadURL
         });
     }).then(function() {
-        // Show the new photo
         document.getElementById('profileAvatar').innerHTML = 
             `<img src="${downloadURL}" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">`;
         document.getElementById('uploadStatus').textContent = '✅ Photo saved!';
@@ -180,7 +163,6 @@ document.getElementById('profilePictureInput').addEventListener('change', functi
     });
 });
 
-// 💾 Save profile changes
 document.getElementById('saveChangesBtn').addEventListener('click', function() {
     const newName = document.getElementById('displayName').value;
     const newEmail = document.getElementById('emailAddress').value;
@@ -206,13 +188,13 @@ document.getElementById('saveChangesBtn').addEventListener('click', function() {
     }
 });
 
-// 🔒 Logout
-document.getElementById('logoutBtn').addEventListener('click', function() {
+// ✅ UPDATED LOGOUT — redirects to index.html
+function logout(){
     if(confirm('Are you sure you want to log out?')) {
         localStorage.clear();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
     }
-});
+}
 </script>
 
 </body>

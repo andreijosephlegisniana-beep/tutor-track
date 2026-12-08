@@ -10,7 +10,6 @@
 </head>
 <body class="dashboard-body">
 
-    <!-- ✅ FULL SIDEBAR WITH LOGOUT -->
     <div class="sidebar">
         <h2 class="sidebar-logo">📘 TutorTrack</h2>
         <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
@@ -25,13 +24,11 @@
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
         
-        <!-- 🔒 LOGOUT BUTTON -->
         <div style="margin-top:30px; padding:0 15px;">
             <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
         </div>
     </div>
 
-    <!-- ✅ YOUR ORIGINAL DASHBOARD CONTENT IS BACK! -->
     <div class="main-content">
         <h1>📊 Dashboard</h1>
         <p>Latest student transactions (Attendance, Activities & Grades)</p>
@@ -60,15 +57,15 @@ if(currentUser) {
     document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
 }
 
-// 🔒 LOGOUT FUNCTION
+// 🔒 LOGOUT FUNCTION — UPDATED to index.html
 document.getElementById('logoutBtn').addEventListener('click', function() {
     if(confirm('Are you sure you want to log out?')) {
         localStorage.clear();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
     }
 });
 
-// 📥 LOAD ALL STUDENTS FOR DASHBOARD
+// 📥 LOAD ALL STUDENTS FOR DASHBOARD — NOW WITH PROFILE PHOTO!
 db.collection("students").onSnapshot(function(studentSnapshot) {
     const container = document.getElementById('dashboardContainer');
     container.innerHTML = "";
@@ -78,18 +75,29 @@ db.collection("students").onSnapshot(function(studentSnapshot) {
         const studentId = doc.id;
         if(student.archived === true) return;
 
+        // Use uploaded photo or show initials placeholder
+        let photoHTML = "";
+        if(student.photoUrl && student.photoUrl !== "") {
+            photoHTML = `<img src="${student.photoUrl}" alt="${student.name}" style="width:70px; height:70px; border-radius:50%; object-fit:cover; border:2px solid #e5e7eb; margin-bottom:10px;">`;
+        } else {
+            const initials = student.name ? student.name.split(" ").map(n => n[0]).join("").toUpperCase().substring(0, 2) : "??";
+            photoHTML = `<div style="width:70px; height:70px; border-radius:50%; background:#1e40af; color:white; font-size:24px; font-weight:bold; display:flex; align-items:center; justify-content:center; margin-bottom:10px;">${initials}</div>`;
+        }
+
         const dashBox = document.createElement('div');
         dashBox.style.background = '#ffffff';
-        dashBox.style.padding = '18px';
+        dashBox.style.padding = '20px';
         dashBox.style.borderRadius = '10px';
-        dashBox.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+        dashBox.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
+        dashBox.style.textAlign = 'center';
 
         dashBox.innerHTML = `
-            <h3 style="margin-top:0; color:#1e40af;">${student.name}</h3>
-            <hr>
-            <p><strong>✅ Latest Attendance:</strong> <span id="att-${studentId}">Loading...</span></p>
-            <p><strong>📝 Completed Activities:</strong> <span id="act-${studentId}">Loading...</span></p>
-            <p><strong>🏆 Latest Grade:</strong> <span id="gr-${studentId}">Loading...</span></p>
+            ${photoHTML}
+            <h3 style="margin:0 0 12px 0; color:#1e40af; font-size:18px;">${student.name}</h3>
+            <hr style="border:none; border-top:1px solid #e5e7eb; margin:10px 0;">
+            <p style="text-align:left; margin:8px 0;"><strong>✅ Latest Attendance:</strong> <span id="att-${studentId}">Loading...</span></p>
+            <p style="text-align:left; margin:8px 0;"><strong>📝 Completed Activities:</strong> <span id="act-${studentId}">Loading...</span></p>
+            <p style="text-align:left; margin:8px 0;"><strong>🏆 Latest Grade:</strong> <span id="gr-${studentId}">Loading...</span></p>
         `;
         container.appendChild(dashBox);
 

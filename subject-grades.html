@@ -17,7 +17,6 @@
             <a href="students.html" class="nav-link">👤 Students</a>
             <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
             <a href="reports.html" class="nav-link">📄 Reports</a>
             <a href="subject-grades.html" class="nav-link active">📚 Subjects & Grades</a>
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
@@ -28,39 +27,33 @@
         <h1 style="text-align:center;">📚 Subjects, Activities & Grades</h1>
         <p style="text-align:center;">Record student activities and grades.</p>
 
-        <div style="max-width:500px; margin: 30px auto 0 auto;">
+        <div style="max-width:550px; margin: 30px auto 0 auto;">
             <div style="margin-bottom:20px;">
-                <label style="font-weight:bold;">Select Student:</label>
-                <select id="gradeStudentSelect" style="width:100%; padding:8px; box-sizing:border-box;">
-                    <option value="">-- Select Student --</option>
+                <label style="font-weight:bold;">📚 Select Subject:</label>
+                <select id="filterSubjectSelect" style="width:100%; padding:8px; box-sizing:border-box;">
+                    <option value="">-- Select Subject --</option>
                 </select>
-                <button id="loadStudentGradesBtn" style="margin-top:10px; width:100%; padding:10px; border:none; border-radius:6px; background:#1e40af; color:white;">Load</button>
             </div>
 
-            <div id="gradeContainer" style="display:none;">
-                <h3 id="selectedStudentName" style="text-align:center;"></h3>
-                <div style="background:#fff; padding:18px; border-radius:10px; margin-bottom:20px;">
-                    <h4 style="margin-top:0;">➕ Add New Activity / Grade</h4>
-                    <div style="margin-bottom:10px;">
-                        <label>Activity Name:</label>
-                        <input type="text" id="activityName" style="width:100%; padding:8px; box-sizing:border-box;">
-                    </div>
-                    <div style="margin-bottom:10px;">
-                        <label>Subject:</label>
-                        <select id="activitySubject" style="width:100%; padding:8px; box-sizing:border-box;">
-                            <option value="">-- Select Subject --</option>
-                        </select>
-                    </div>
-                    <div style="margin-bottom:10px;">
-                        <label>Score:</label>
-                        <input type="number" id="activityScore" style="width:100%; padding:8px; box-sizing:border-box;">
-                    </div>
-                    <button id="saveGradeBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#16a34a; color:white;">💾 Save Activity & Grade</button>
+            <div style="background:#fff; padding:18px; border-radius:10px; margin-bottom:20px;">
+                <h4 style="margin-top:0;">➕ Add New Activity</h4>
+                <div style="margin-bottom:10px;">
+                    <label>Activity Name:</label>
+                    <input type="text" id="activityName" style="width:100%; padding:8px; box-sizing:border-box;">
                 </div>
-
-                <h4>📋 Saved Activities & Grades</h4>
-                <div id="gradeList"></div>
+                <div style="margin-bottom:10px;">
+                    <label>Score:</label>
+                    <input type="number" id="activityScore" style="width:100%; padding:8px; box-sizing:border-box;">
+                </div>
+                <div style="margin-bottom:10px;">
+                    <label>👤 Select Students to give this activity:</label>
+                    <div id="studentCheckList" style="max-height:180px; overflow-y:auto; border:1px solid #ddd; padding:10px; border-radius:6px;"></div>
+                </div>
+                <button id="saveGradeBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#16a34a; color:white;">💾 Give Activity to Selected Students</button>
             </div>
+
+            <h4>📋 Saved Activities & Grades</h4>
+            <div id="gradeList"></div>
         </div>
     </div>
 
@@ -77,105 +70,127 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-let currentStudentId = "";
+let allStudents = [];
 
-// 📥 LOAD ALL ACTIVE STUDENTS INTO DROPDOWN
-db.collection("students").onSnapshot(function(snapshot) {
-    const selectBox = document.getElementById('gradeStudentSelect');
-    selectBox.innerHTML = `<option value="">-- Select Student --</option>`;
+// 📚 LOAD ALL SUBJECTS — this one is BOTH the filter AND the selected subject for saving!
+let selectedSubject = "";
 
-    snapshot.forEach(function(doc) {
-        const student = doc.data();
-        if(student.archived === true) return;
-
-        const option = document.createElement('option');
-        option.value = doc.id;
-        option.textContent = student.name;
-        selectBox.appendChild(option);
-    });
-});
-
-// 📥 LOAD ALL SAVED SUBJECTS INTO SUBJECT DROPDOWN
-function loadSubjects() {
+function loadFilterSubjects(){
     db.collection("subjects").onSnapshot(function(snapshot) {
-        const subjectSelect = document.getElementById('activitySubject');
-        subjectSelect.innerHTML = `<option value="">-- Select Subject --</option>`;
-
+        const filterSelect = document.getElementById('filterSubjectSelect');
+        filterSelect.innerHTML = `<option value="">-- Select Subject --</option>`;
         snapshot.forEach(function(doc) {
             const subject = doc.data();
             const option = document.createElement('option');
             option.value = subject.name;
             option.textContent = subject.name;
-            subjectSelect.appendChild(option);
+            filterSelect.appendChild(option);
         });
     });
 }
 
-// 📥 LOAD THE SELECTED STUDENT'S GRADES
-document.getElementById('loadStudentGradesBtn').addEventListener('click', function() {
-    currentStudentId = document.getElementById('gradeStudentSelect').value;
-    if(!currentStudentId) {
-        alert('❌ Please select a student first!');
+// 👤 LOAD ALL ACTIVE STUDENTS
+function loadStudents(){
+    db.collection("students").onSnapshot(function(snapshot) {
+        allStudents = [];
+        snapshot.forEach(function(doc) {
+            const student = doc.data();
+            if(student.archived === true) return;
+            allStudents.push({id: doc.id, name: student.name, subjects: student.subjects || []});
+        });
+        renderStudentCheckboxes();
+    });
+}
+
+// 👤 RENDER STUDENT CHECKBOXES (FILTERED BY CHOSEN SUBJECT!)
+function renderStudentCheckboxes(){
+    selectedSubject = document.getElementById('filterSubjectSelect').value;
+    const checklist = document.getElementById('studentCheckList');
+    checklist.innerHTML = "";
+
+    if(!selectedSubject){
+        checklist.innerHTML = "<p style='color:#666;'>Please select a subject first.</p>";
         return;
     }
 
-    document.getElementById('gradeContainer').style.display = 'block';
-
-    db.collection("students").doc(currentStudentId).get().then(function(doc) {
-        const student = doc.data();
-        document.getElementById('selectedStudentName').textContent = "Student: " + student.name;
+    allStudents.forEach(function(student) {
+        let studentSubjectNames = student.subjects.map(s => s.name);
+        if(studentSubjectNames.includes(selectedSubject)){
+            checklist.innerHTML += `
+            <div style="margin:6px 0;">
+                <input type="checkbox" class="studentCheckBox" value="${student.id}">
+                <label>${student.name}</label>
+            </div>
+            `;
+        }
     });
+}
 
-    loadSubjects();
-    loadGrades();
+// 📚 WHEN SUBJECT IS SELECTED, UPDATE STUDENT LIST
+document.getElementById('filterSubjectSelect').addEventListener('change', function(){
+    renderStudentCheckboxes();
 });
 
+// 💾 SAVE NEW ACTIVITY & GRADE — uses the selected subject from the filter dropdown!
+document.getElementById('saveGradeBtn').addEventListener('click', function() {
+    const subject = document.getElementById('filterSubjectSelect').value;
+    const activity = document.getElementById('activityName').value;
+    const score = document.getElementById('activityScore').value;
+    const selectedStudentCheckboxes = document.querySelectorAll('.studentCheckBox:checked');
+
+    if(!subject || !activity || !score || selectedStudentCheckboxes.length === 0) {
+        alert('❌ Please fill in all fields, select a subject, AND select at least one student!');
+        return;
+    }
+
+    let saveCount = 0;
+    selectedStudentCheckboxes.forEach(function(cb){
+        const studentId = cb.value;
+        db.collection("grades").add({
+            studentId: studentId,
+            activity: activity,
+            subject: subject,
+            score: score
+        }).then(function(){
+            saveCount++;
+            if(saveCount === selectedStudentCheckboxes.length){
+                alert('✅ Activity given to all selected students successfully!');
+                document.getElementById('activityName').value = "";
+                document.getElementById('activityScore').value = "";
+                document.querySelectorAll('.studentCheckBox').forEach(c => c.checked = false);
+            }
+        });
+    });
+});
+
+// 📋 LOAD ALL SAVED GRADES
 function loadGrades() {
-    db.collection("grades").where("studentId", "==", currentStudentId).onSnapshot(function(snapshot) {
+    db.collection("grades").orderBy("subject").onSnapshot(function(snapshot) {
         const gradeList = document.getElementById('gradeList');
         gradeList.innerHTML = "";
-
+        
+        if(snapshot.empty){
+            gradeList.innerHTML = "<p style='color:#666;'>No activities recorded yet.</p>";
+            return;
+        }
+        
         snapshot.forEach(function(doc) {
             const grade = doc.data();
-            const gradeBox = document.createElement('div');
-            gradeBox.style.background = '#ffffff';
-            gradeBox.style.padding = '14px';
-            gradeBox.style.borderRadius = '8px';
-            gradeBox.style.marginBottom = '12px';
-
-            gradeBox.innerHTML = `
+            gradeList.innerHTML += `
+            <div style="background:#fff; padding:14px; border-radius:8px; margin-bottom:10px; border:1px solid #eee;">
                 <p><strong>📚 Subject:</strong> ${grade.subject}</p>
                 <p><strong>📝 Activity:</strong> ${grade.activity}</p>
                 <p><strong>🏆 Score:</strong> ${grade.score}</p>
+            </div>
             `;
-            gradeList.appendChild(gradeBox);
         });
     });
 }
 
-// 💾 SAVE NEW ACTIVITY & GRADE TO FIREBASE
-document.getElementById('saveGradeBtn').addEventListener('click', function() {
-    const activity = document.getElementById('activityName').value;
-    const subject = document.getElementById('activitySubject').value;
-    const score = document.getElementById('activityScore').value;
-
-    if(!activity || !subject || !score) {
-        alert('❌ Please fill in all fields!');
-        return;
-    }
-
-    db.collection("grades").add({
-        studentId: currentStudentId,
-        activity: activity,
-        subject: subject,
-        score: score
-    }).then(function() {
-        alert('✅ Activity and Grade saved successfully!');
-        document.getElementById('activityName').value = "";
-        document.getElementById('activitySubject').value = "";
-        document.getElementById('activityScore').value = "";
-    });
-});
+// 🏃 PAGE LOAD
+loadFilterSubjects();
+loadStudents();
+loadGrades();
 </script>
 
 </body>

@@ -11,54 +11,77 @@
 <body class="dashboard-body">
     <div class="sidebar">
         <h2 class="sidebar-logo">📘 TutorTrack</h2>
-        <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
-        <nav class="sidebar-nav">
-            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
-            <a href="students.html" class="nav-link">👤 Students</a>
-            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
-            <a href="attendance.html" class="nav-link">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
-            <a href="reports.html" class="nav-link">📄 Reports</a>
-            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
-            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
-        </nav>
-        
-        <!-- 🔒 LOGOUT BUTTON -->
-        <div style="margin-top:30px; padding:0 15px;">
-            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
-        </div>
-    </div>
-
-
-
-    <div class="sidebar">
-        <h2 class="sidebar-logo">📘 TutorTrack</h2>
         <nav class="sidebar-nav">
             <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
             <a href="students.html" class="nav-link">👤 Students</a>
             <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link active">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
             <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
+        
+        <div style="margin-top:30px; padding:0 15px;">
+            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
+        </div>
     </div>
 
     <div class="main-content">
         <h1>✅ Attendance</h1>
-        <p>Mark each student as Present, Late, or Absent.</p>
+        <p>Check the students, select status, then apply!</p>
 
-        <div style="margin-bottom:20px;">
-            <label style="font-weight:bold;">Select Date:</label>
-            <input type="date" id="attendanceDate" style="padding:8px;">
-            <button id="loadAttendanceBtn" style="padding:8px 14px; border:none; border-radius:6px; background:#1e40af; color:white;">Load</button>
+        <div style="width:100%; background:#1e40af; padding:18px; border-radius:10px; margin-bottom:20px;">
+            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+                <button id="viewHistoryBtn" style="padding:10px 16px; border:none; border-radius:6px; background:#7c3aed; color:white; font-size:14px;">📅 View Attendance History</button>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <label style="font-weight:bold; color:white;">Select Date:</label>
+                    <input type="date" id="attendanceDate" style="padding:10px;">
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <label style="font-weight:bold; color:white;">Filter by Subject:</label>
+                    <select id="subjectFilter" style="padding:10px;">
+                        <option value="all">📚 All Subjects</option>
+                    </select>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <label style="font-weight:bold; color:white;">Attendance Status:</label>
+                    <select id="mainStatusSelect" style="padding:10px;">
+                        <option value="present">✅ Present</option>
+                        <option value="late">⏰ Late</option>
+                        <option value="absent">❌ Absent</option>
+                    </select>
+                </div>
+                <button id="applyStatusBtn" style="padding:10px 16px; border:none; border-radius:6px; background:#f59e0b; color:white; font-size:14px;">📌 Apply to Checked</button>
+                <button id="markAllPresentBtn" style="padding:10px 16px; border:none; border-radius:6px; background:#16a34a; color:white; font-size:14px;">✅ Mark All Present</button>
+            </div>
         </div>
 
         <div id="attendanceContainer">
-            <!-- Student attendance rows will load here! -->
         </div>
 
         <button id="saveAttendanceBtn" style="margin-top:20px; padding:10px 20px; border:none; border-radius:6px; background:#16a34a; color:white;">💾 Save Attendance</button>
+    </div>
+
+    <div id="historyModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 25px; border-radius: 10px; width: 520px; max-height: 90vh; overflow-y: auto;">
+            <h2>📅 Attendance History</h2>
+            <hr>
+            <div id="historyContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top:15px;"></div>
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+                <button id="closeHistoryBtn" style="padding:8px 16px; border:none; border-radius:6px; background:#9ca3af; color:white;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="historyDetailModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 25px; border-radius: 10px; width: 450px; max-height: 90vh; overflow-y: auto;">
+            <h2 id="historyDateTitle"></h2>
+            <hr>
+            <div id="historyContent"></div>
+            <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
+                <button id="closeHistoryDetailBtn" style="padding:8px 16px; border:none; border-radius:6px; background:#9ca3af; color:white;">Close</button>
+            </div>
+        </div>
     </div>
 
 <script>
@@ -75,27 +98,52 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 let studentList = [];
+let allSubjects = [];
+let savedStudentStatus = {};
 
-// 📥 LOAD ALL ACTIVE STUDENTS
 function loadStudents() {
     db.collection("students").onSnapshot(function(snapshot) {
         studentList = [];
+        allSubjects = [];
         snapshot.forEach(function(doc) {
             const student = doc.data();
             if(student.archived !== true) {
-                studentList.push({id: doc.id, name: student.name});
+                studentList.push({id: doc.id, name: student.name, subjects: student.subjects || []});
+                if(student.subjects && Array.isArray(student.subjects)){
+                    student.subjects.forEach(function(s){
+                        if(s !== null && typeof s === 'object' && s.name && !allSubjects.includes(s.name)) {
+                            allSubjects.push(s.name);
+                        }
+                    });
+                }
             }
+        });
+
+        const filterBox = document.getElementById('subjectFilter');
+        filterBox.innerHTML = `<option value="all">📚 All Subjects</option>`;
+        allSubjects.forEach(function(subjName){
+            filterBox.innerHTML += `<option value="${subjName}">${subjName}</option>`;
         });
     });
 }
 
-// 📅 LOAD ATTENDANCE FOR SELECTED DATE
-document.getElementById('loadAttendanceBtn').addEventListener('click', function() {
-    const selectedDate = document.getElementById('attendanceDate').value;
+function renderStudentList() {
+    const selectedFilterSubject = document.getElementById('subjectFilter').value;
     const container = document.getElementById('attendanceContainer');
     container.innerHTML = "";
 
-    studentList.forEach(function(student) {
+    let filteredStudents = studentList;
+    if(selectedFilterSubject !== "all") {
+        filteredStudents = studentList.filter(function(stu){
+            if(!stu.subjects || !Array.isArray(stu.subjects)) return false;
+            return stu.subjects.some(function(s){ 
+                if(s === null || typeof s !== 'object') return false;
+                return s.name === selectedFilterSubject; 
+            });
+        });
+    }
+
+    filteredStudents.forEach(function(student) {
         const row = document.createElement('div');
         row.style.background = '#ffffff';
         row.style.padding = '15px';
@@ -106,31 +154,60 @@ document.getElementById('loadAttendanceBtn').addEventListener('click', function(
         row.style.alignItems = 'center';
 
         row.innerHTML = `
-            <span style="font-weight:bold;">${student.name}</span>
-            <select class="attendanceSelect" data-studentid="${student.id}" style="padding:6px;">
-                <option value="present">✅ Present</option>
-                <option value="late">⏰ Late</option>
-                <option value="absent">❌ Absent</option>
-            </select>
+            <div style="display:flex; align-items:center; gap:12px;">
+                <input type="checkbox" class="studentCheck" data-studentid="${student.id}">
+                <span style="font-weight:bold;">${student.name}</span>
+            </div>
+            <span class="studentStatusLabel" data-studentid="${student.id}"></span>
         `;
         container.appendChild(row);
     });
 
-    // 📥 CHECK IF THERE IS ALREADY SAVED ATTENDANCE FOR THIS DATE
+    for(const studentId in savedStudentStatus) {
+        const label = document.querySelector(`.studentStatusLabel[data-studentid="${studentId}"]`);
+        const checkBox = document.querySelector(`.studentCheck[data-studentid="${studentId}"]`);
+        if(label && checkBox) {
+            checkBox.checked = true;
+            if(savedStudentStatus[studentId] === "present") label.textContent = "✅ Present";
+            else if(savedStudentStatus[studentId] === "late") label.textContent = "⏰ Late";
+            else if(savedStudentStatus[studentId] === "absent") label.textContent = "❌ Absent";
+        }
+    }
+}
+
+document.getElementById('attendanceDate').addEventListener('change', function() {
+    const selectedDate = this.value;
+    savedStudentStatus = {};
+    renderStudentList();
+
     db.collection("attendance").doc(selectedDate).get().then(function(doc) {
         if(doc.exists) {
-            const savedData = doc.data();
-            for(const studentId in savedData) {
-                const selectBox = document.querySelector(`.attendanceSelect[data-studentid="${studentId}"]`);
-                if(selectBox) {
-                    selectBox.value = savedData[studentId];
-                }
-            }
+            savedStudentStatus = doc.data();
+            renderStudentList();
         }
     });
 });
 
-// 💾 SAVE THE ATTENDANCE TO FIREBASE
+document.getElementById('subjectFilter').addEventListener('change', function() {
+    renderStudentList();
+});
+
+document.getElementById('applyStatusBtn').addEventListener('click', function(){
+    const selectedStatus = document.getElementById('mainStatusSelect').value;
+    document.querySelectorAll('.studentCheck:checked').forEach(function(cb){
+        const studentId = cb.getAttribute('data-studentid');
+        savedStudentStatus[studentId] = selectedStatus;
+    });
+    renderStudentList();
+});
+
+document.getElementById('markAllPresentBtn').addEventListener('click', function(){
+    studentList.forEach(function(student){
+        savedStudentStatus[student.id] = "present";
+    });
+    renderStudentList();
+});
+
 document.getElementById('saveAttendanceBtn').addEventListener('click', function() {
     const selectedDate = document.getElementById('attendanceDate').value;
     if(!selectedDate) {
@@ -138,40 +215,81 @@ document.getElementById('saveAttendanceBtn').addEventListener('click', function(
         return;
     }
 
-    const attendanceData = {};
-    document.querySelectorAll('.attendanceSelect').forEach(function(select) {
-        const studentId = select.getAttribute('data-studentid');
-        attendanceData[studentId] = select.value;
-    });
-
-    db.collection("attendance").doc(selectedDate).set(attendanceData).then(function() {
+    db.collection("attendance").doc(selectedDate).set(savedStudentStatus).then(function() {
         alert('✅ Attendance saved successfully!');
     });
 });
 
-// 🏃 RUN ON PAGE LOAD
-loadStudents();
-</script>
-<script>
-// 👤 SHOW LOGGED IN USER
-const currentUser = localStorage.getItem("currentUser");
-if(currentUser) {
-    document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
-}
+document.getElementById('viewHistoryBtn').addEventListener('click', function() {
+    const historyContainer = document.getElementById('historyContainer');
+    historyContainer.innerHTML = "";
 
-// 🔒 LOGOUT FUNCTION
+    db.collection("attendance").get().then(function(snapshot) {
+        snapshot.forEach(function(doc) {
+            const attendanceDate = doc.id;
+            const dateCard = document.createElement('div');
+            dateCard.style.background = '#ffffff';
+            dateCard.style.padding = '15px';
+            dateCard.style.borderRadius = '8px';
+            dateCard.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
+            dateCard.style.cursor = 'pointer';
+            dateCard.innerHTML = `
+                <h4 style="margin:0; color:#1e40af;">📅 ${attendanceDate}</h4>
+                <p style="margin:5px 0 0; font-size:13px;">Click to view</p>
+            `;
+            dateCard.addEventListener('click', function() {
+                document.getElementById('historyDateTitle').textContent = "Attendance for: " + attendanceDate;
+                const contentBox = document.getElementById('historyContent');
+                contentBox.innerHTML = "";
+
+                doc.ref.get().then(function(fullDoc) {
+                    const attendanceData = fullDoc.data();
+                    db.collection("students").get().then(function(studentSnapshot) {
+                        studentSnapshot.forEach(function(studentDoc) {
+                            const student = studentDoc.data();
+                            if(student.archived === true) return;
+
+                            const status = attendanceData[studentDoc.id];
+                            let statusText = "";
+                            if(status === "present") statusText = "✅ Present";
+                            else if(status === "late") statusText = "⏰ Late";
+                            else if(status === "absent") statusText = "❌ Absent";
+
+                            const studentRow = document.createElement('p');
+                            studentRow.innerHTML = `<strong>${student.name}:</strong> ${statusText}`;
+                            contentBox.appendChild(studentRow);
+                        });
+                    });
+                });
+
+                document.getElementById('historyModal').style.display = 'none';
+                document.getElementById('historyDetailModal').style.display = 'flex';
+            });
+            historyContainer.appendChild(dateCard);
+        });
+    });
+
+    document.getElementById('historyModal').style.display = 'flex';
+});
+
+document.getElementById('closeHistoryBtn').addEventListener('click', function() {
+    document.getElementById('historyModal').style.display = 'none';
+});
+
+document.getElementById('closeHistoryDetailBtn').addEventListener('click', function() {
+    document.getElementById('historyDetailModal').style.display = 'none';
+});
+
+loadStudents();
+
 document.getElementById('logoutBtn').addEventListener('click', function() {
     if(confirm('Are you sure you want to log out?')) {
         localStorage.clear();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
     }
 });
 </script>
 
 </body>
-
-
-</body>
 </html>
-
 

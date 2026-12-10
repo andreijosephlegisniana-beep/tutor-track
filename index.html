@@ -13,12 +13,9 @@
             font-family: Arial, sans-serif;
             position: relative;
             overflow-x: hidden;
-
-            /* 🎨 Beautiful gradient background */
             background: linear-gradient(135deg, #1e40af, #3b82f6, #93c5fd);
         }
 
-        /* 📘 Big TutorTrack watermark background */
         .bg-watermark {
             position: fixed;
             top: 50%;
@@ -34,7 +31,6 @@
             pointer-events: none;
         }
 
-        /* Optional subtle circle decorations */
         .bg-circle {
             position: fixed;
             border-radius: 50%;
@@ -57,16 +53,61 @@
             right: -60px;
         }
 
-        /* Make sure form stays above background */
         .form-container {
             position: relative;
             z-index: 1;
+        }
+
+        /* 👁️ Eye Icon */
+        .eye-icon {
+            position: absolute;
+            right: 12px;
+            top: 32px;
+            width: 28px;
+            height: 16px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .eye-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 🙈 Vertical red line when password is hidden */
+        .eye-icon.hidden::after {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 2px;
+            height: 24px;
+            background-color: #e53935;
+            transform: translateX(-50%);
+        }
+
+        /* ❌ Red border for error */
+        .error-input {
+            border-color: #e53935 !important;
+            border-width: 2px !important;
+        }
+
+        /* ❌ Error message */
+        .error-message {
+            color: #e53935;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
         }
     </style>
 </head>
 <body>
 
-    <!-- 📘 Background Design Elements -->
     <div class="bg-watermark">TutorTrack</div>
     <div class="bg-circle circle-1"></div>
     <div class="bg-circle circle-2"></div>
@@ -79,10 +120,21 @@
             <label style="font-weight:bold;">Email Address:</label>
             <input type="email" id="loginEmail" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
         </div>
-        <div style="margin-bottom:20px;">
+        <div style="margin-bottom:5px; position:relative;">
             <label style="font-weight:bold;">Password:</label>
             <input type="password" id="loginPassword" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+            
+            <!-- 👁️ Eye Icon -->
+            <span id="togglePassword" class="eye-icon hidden">
+                <svg viewBox="0 0 28 16" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="14" cy="8" rx="13" ry="7" fill="none" stroke="#333" stroke-width="2"/>
+                    <circle cx="14" cy="8" r="4" fill="#333"/>
+                </svg>
+            </span>
         </div>
+        <!-- ❌ Error Message -->
+        <div id="passwordError" class="error-message">❌ Incorrect password</div>
+        <div style="margin-bottom:20px;"></div>
 
         <button onclick="doLogin()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#2563eb; color:white; font-weight:bold; cursor:pointer; font-size:16px; pointer-events:auto;">✅ Login</button>
         
@@ -101,9 +153,30 @@
         const app = firebase.initializeApp(firebaseConfig);
         const db = firebase.firestore();
 
+        const passwordInput = document.getElementById('loginPassword');
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordError = document.getElementById('passwordError');
+
+        // Clear error when user types
+        passwordInput.addEventListener('input', function() {
+            passwordInput.classList.remove('error-input');
+            passwordError.classList.remove('show');
+        });
+
+        // Show/Hide password
+        togglePassword.addEventListener('click', function () {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            togglePassword.classList.toggle('hidden');
+        });
+
         function doLogin() {
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
+
+            // Clear previous errors
+            passwordInput.classList.remove('error-input');
+            passwordError.classList.remove('show');
 
             if(!email || !password) {
                 alert('❌ Please enter email and password!');
@@ -122,11 +195,17 @@
                         found = true;
                         localStorage.setItem("currentUser", email);
                         localStorage.setItem("currentUserId", doc.id);
+                        // ✅ ADDED THIS LINE TO MATCH PROFILE PAGE
+                        localStorage.setItem("loggedInUserId", doc.id);
                         alert('✅ Account logged in successfully! Welcome back!');
                         window.location.href = "dashboard.html";
                     }
                 });
-                if(!found) alert('❌ Wrong password!');
+                if(!found) {
+                    // ❌ Show red border + error message
+                    passwordInput.classList.add('error-input');
+                    passwordError.classList.add('show');
+                }
             })
             .catch(function(error) {
                 alert('❌ Error: ' + error.message);

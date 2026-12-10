@@ -64,6 +64,53 @@
             position: relative;
             z-index: 1;
         }
+
+        /* 👁️ Eye Icon — manually adjusted position */
+        .eye-icon {
+            position: absolute;
+            right: 12px;
+            top: 32px;
+            width: 28px;
+            height: 16px;
+            cursor: pointer;
+            pointer-events: auto;
+        }
+
+        .eye-icon svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* 🙈 Vertical red line when password is hidden */
+        .eye-icon.hidden::after {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            width: 2px;
+            height: 24px;
+            background-color: #e53935;
+            transform: translateX(-50%);
+        }
+
+        /* ❌ Red border for error */
+        .error-input {
+            border-color: #e53935 !important;
+            border-width: 2px !important;
+        }
+
+        /* ❌ Error message */
+        .error-message {
+            color: #e53935;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -85,14 +132,33 @@
             <label style="font-weight:bold;">Email Address:</label>
             <input type="email" id="userEmail" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
         </div>
-        <div style="margin-bottom:15px;">
+
+        <div style="margin-bottom:15px; position:relative;">
             <label style="font-weight:bold;">Password:</label>
-            <input type="password" id="userPassword" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+            <input type="password" id="userPassword" style="width:100%; padding:10px; padding-right:45px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+            <!-- 👁️ Show/Hide Password Eye -->
+            <span id="togglePassword" class="eye-icon hidden">
+                <svg viewBox="0 0 28 16" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="14" cy="8" rx="13" ry="7" fill="none" stroke="#333" stroke-width="2"/>
+                    <circle cx="14" cy="8" r="4" fill="#333"/>
+                </svg>
+            </span>
         </div>
-        <div style="margin-bottom:20px;">
+
+        <div style="margin-bottom:5px; position:relative;">
             <label style="font-weight:bold;">Confirm Password:</label>
-            <input type="password" id="confirmPassword" style="width:100%; padding:10px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+            <input type="password" id="confirmPassword" style="width:100%; padding:10px; padding-right:45px; box-sizing:border-box; border:1px solid #ccc; border-radius:6px;">
+            <!-- 👁️ Show/Hide Confirm Password Eye -->
+            <span id="toggleConfirmPassword" class="eye-icon hidden">
+                <svg viewBox="0 0 28 16" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="14" cy="8" rx="13" ry="7" fill="none" stroke="#333" stroke-width="2"/>
+                    <circle cx="14" cy="8" r="4" fill="#333"/>
+                </svg>
+            </span>
         </div>
+        <!-- ❌ Password mismatch error -->
+        <div id="passError" class="error-message">❌ Passwords do NOT match!</div>
+        <div style="margin-bottom:20px;"></div>
 
         <button onclick="signupNow()" style="width:100%; padding:12px; border:none; border-radius:8px; background:#16a34a; color:white; font-weight:bold; cursor:pointer; font-size:16px;">✅ Create Account</button>
         
@@ -110,6 +176,32 @@ window.onload = function(){
     };
     firebase.initializeApp(firebaseConfig);
     db = firebase.firestore();
+
+    const passwordInput = document.getElementById('userPassword');
+    const togglePassword = document.getElementById('togglePassword');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+    const passError = document.getElementById('passError');
+
+    // Show / Hide Password
+    togglePassword.addEventListener('click', function () {
+        const isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        togglePassword.classList.toggle('hidden');
+    });
+
+    // Show / Hide Confirm Password
+    toggleConfirmPassword.addEventListener('click', function () {
+        const isHidden = confirmPasswordInput.type === 'password';
+        confirmPasswordInput.type = isHidden ? 'text' : 'password';
+        toggleConfirmPassword.classList.toggle('hidden');
+    });
+
+    // Auto clear error when user types
+    confirmPasswordInput.addEventListener('input', function(){
+        confirmPasswordInput.classList.remove('error-input');
+        passError.classList.remove('show');
+    });
 };
 
 function signupNow() {
@@ -117,13 +209,21 @@ function signupNow() {
     const email = document.getElementById('userEmail').value;
     const pass = document.getElementById('userPassword').value;
     const confirm = document.getElementById('confirmPassword').value;
+    const confirmPass = document.getElementById('confirmPassword');
+    const passError = document.getElementById('passError');
+
+    // Clear previous errors
+    confirmPass.classList.remove('error-input');
+    passError.classList.remove('show');
 
     if(!name || !email || !pass || !confirm) {
         alert('❌ Please fill ALL fields!');
         return;
     }
     if(pass !== confirm) {
-        alert('❌ Passwords do NOT match!');
+        // ❌ Red border + error message
+        confirmPass.classList.add('error-input');
+        passError.classList.add('show');
         return;
     }
     if(pass.length < 6) {
@@ -152,5 +252,4 @@ function signupNow() {
 
 </body>
 </html>
-
 

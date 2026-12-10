@@ -8,54 +8,67 @@
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body class="dashboard-body">
+
     <div class="sidebar">
         <h2 class="sidebar-logo">📘 TutorTrack</h2>
-        <h3 id="loggedInUserName" style="text-align:center; color:white; margin:10px 0;"></h3>
         <nav class="sidebar-nav">
             <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
             <a href="students.html" class="nav-link">👤 Students</a>
             <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
-            <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="reports.html" class="nav-link active">📄 Reports</a>
             <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
         
-        <!-- 🔒 LOGOUT BUTTON -->
         <div style="margin-top:30px; padding:0 15px;">
             <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
         </div>
     </div>
 
-
-
-    <div class="sidebar">
-        <h2 class="sidebar-logo">📘 TutorTrack</h2>
-        <nav class="sidebar-nav">
-            <a href="dashboard.html" class="nav-link">📊 Dashboard</a>
-            <a href="students.html" class="nav-link">👤 Students</a>
-            <a href="enrollment.html" class="nav-link">📝 Enrollment</a>
-            <a href="attendance.html" class="nav-link">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
-            <a href="reports.html" class="nav-link active">📄 Reports</a>
-            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
-            <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
-        </nav>
-    </div>
-
     <div class="main-content">
         <h1>📄 Reports</h1>
-        <p>Select a student to generate their complete full report PDF!</p>
+        <p>Generate full formal student reports including information, attendance, activities, grades, and records.</p>
 
-        <div style="margin-bottom:20px;">
-            <label style="font-weight:bold;">Choose Student:</label>
-            <select id="reportStudentSelect" style="padding:8px; min-width:250px;">
-                <option value="">-- Select Student --</option>
-            </select>
-            <button id="downloadPdfBtn" style="margin-left:10px; padding:8px 16px; border:none; border-radius:6px; background:#16a34a; color:white;">📥 Download Complete PDF Report</button>
+        <div class="form-card" style="max-width:550px;">
+            <div class="form-group">
+                <label>Select Student:</label>
+                <select id="reportStudentSelect">
+                    <option value="">-- Choose Student --</option>
+                </select>
+            </div>
+            <br>
+            <button class="save-btn" onclick="generateReport()">📄 Generate Report</button>
+            <button class="save-btn" onclick="downloadPDF()">📥 Download PDF</button>
+        </div>
+
+        <div id="reportDisplay" class="form-card" style="margin-top:30px;">
+            <h3>Student Report will appear here...</h3>
+        </div>
+
+        <div style="margin-top:40px;">
+            <button class="save-btn" onclick="showArchivedSection()">📦 See Archived Students</button>
+
+            <div id="archivedSection" style="display:none; margin-top:25px;">
+                <h2>📦 Archived Students</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="archivedStudentBody">
+                            <tr><td colspan="3">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -71,108 +84,194 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-const { jsPDF } = window.jspdf;
 
-let allStudents = {};
-
-// 📥 LOAD ALL ACTIVE STUDENTS INTO THE DROPDOWN
-db.collection("students").onSnapshot(function(snapshot) {
-    const selectBox = document.getElementById('reportStudentSelect');
-    selectBox.innerHTML = `<option value="">-- Select Student --</option>`;
-    allStudents = {};
-
-    snapshot.forEach(function(doc) {
-        const student = doc.data();
-        if(student.archived === true) return;
-
-        allStudents[doc.id] = student;
-        const option = document.createElement('option');
-        option.value = doc.id;
-        option.textContent = student.name;
-        selectBox.appendChild(option);
-    });
-});
-
-// 📥 GENERATE THE FULL COMPLETE PDF REPORT
-document.getElementById('downloadPdfBtn').addEventListener('click', function() {
-    const selectedStudentId = document.getElementById('reportStudentSelect').value;
-    if(!selectedStudentId) {
-        alert('❌ Please select a student first!');
-        return;
-    }
-
-    const student = allStudents[selectedStudentId];
-    const doc = new jsPDF();
-
-    doc.setFontSize(22);
-    doc.text("TutorTrack Complete Student Report", 105, 20, {align:"center"});
-
-    doc.setFontSize(14);
-    doc.text("Student Name: " + student.name, 20, 40);
-    doc.text("Birthday: " + student.birthday, 20, 52);
-    doc.text("Age: " + student.age, 20, 64);
-    doc.text("Address: " + student.address, 20, 76);
-    doc.text("Guardian's Name: " + student.guardianName, 20, 88);
-    doc.text("Guardian's Contact: " + student.guardianContact, 20, 100);
-
-    doc.text("Enrolled Subjects:", 20, 115);
-    let y = 127;
-    student.subjects.forEach(function(subj) {
-        doc.text("- " + subj.name, 30, y);
-        y += 12;
-    });
-
-    // 📚 LOAD AND ADD GRADES / ACTIVITIES
-    db.collection("grades").where("studentId", "==", selectedStudentId).get().then(function(gradeSnapshot) {
-        doc.text("Activities & Grades:", 20, y + 15);
-        y += 27;
-        gradeSnapshot.forEach(function(gradeDoc) {
-            const grade = gradeDoc.data();
-            doc.text("Subject: " + grade.subject, 20, y);
-            doc.text("Activity: " + grade.activity, 30, y + 12);
-            doc.text("Score: " + grade.score, 30, y + 24);
-            y += 40;
-        });
-
-        // ✅ LOAD AND ADD ATTENDANCE RECORDS
-        db.collection("attendance").get().then(function(attendanceSnapshot) {
-            doc.text("Attendance Records:", 20, y + 15);
-            y += 27;
-            attendanceSnapshot.forEach(function(attDoc) {
-                const attendanceData = attDoc.data();
-                const status = attendanceData[selectedStudentId];
-                let statusText = "";
-                if(status === "present") statusText = "✅ Present";
-                else if(status === "late") statusText = "⏰ Late";
-                else if(status === "absent") statusText = "❌ Absent";
-
-                doc.text(attDoc.id + ": " + statusText, 20, y);
-                y += 12;
-            });
-
-            doc.save(student.name + "_Complete_Report.pdf");
-        });
-    });
-});
-</script>
-<script>
-// 👤 SHOW LOGGED IN USER
-const currentUser = localStorage.getItem("currentUser");
-if(currentUser) {
-    document.getElementById("loggedInUserName").textContent = "👤 " + currentUser;
-}
-
-// 🔒 LOGOUT FUNCTION
 document.getElementById('logoutBtn').addEventListener('click', function() {
     if(confirm('Are you sure you want to log out?')) {
         localStorage.clear();
-        window.location.href = "login.html";
+        window.location.href = "index.html";
     }
 });
+
+let selectedStudentData = null;
+let studentAttendanceList = [];
+let studentGradeList = [];
+
+// Load active students for report selection — FIXED BROKEN OPTION!
+db.collection("students").where("archived", "!=", true).onSnapshot(function(snap) {
+    const select = document.getElementById("reportStudentSelect");
+    select.innerHTML = '<option value="">-- Choose Student --</option>';
+    snap.forEach(function(doc) {
+        const data = doc.data();
+        select.innerHTML += `<option value="${doc.id}">${data.name || data.studentName}</option>`;
+    });
+});
+
+// Load archived students
+function loadArchivedStudents(){
+    db.collection("students").where("archived", "==", true).onSnapshot(function(snap) {
+        const tbody = document.getElementById("archivedStudentBody");
+        if(snap.empty) {
+            tbody.innerHTML = '<tr><td colspan="3">No archived students.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = "";
+        let count = 1;
+        snap.forEach(function(doc) {
+            const data = doc.data();
+            tbody.innerHTML += `<tr>
+                <td>${count++}</td>
+                <td>${data.name || data.studentName}</td>
+                <td>
+                    <button onclick="restoreStudent('${doc.id}')" style="background:#16a34a; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">✅ Restore</button>
+                    <button onclick="permanentDeleteStudent('${doc.id}')" style="background:#dc2626; color:white; border:none; padding:6px 10px; border-radius:4px; cursor:pointer;">🗑️ Permanently Delete</button>
+                </td>
+            </tr>`;
+        });
+    });
+}
+
+function showArchivedSection(){
+    document.getElementById("archivedSection").style.display = "block";
+    loadArchivedStudents();
+}
+
+function restoreStudent(studentId){
+    if(confirm("Are you sure you want to RESTORE this student?")){
+        db.collection("students").doc(studentId).update({
+            archived: false
+        });
+    }
+}
+
+function permanentDeleteStudent(studentId){
+    if(confirm("WARNING! This will PERMANENTLY DELETE this student and cannot be undone! Are you absolutely sure?")){
+        db.collection("students").doc(studentId).delete();
+    }
+}
+
+function generateReport(){
+    const studentId = document.getElementById("reportStudentSelect").value;
+    if(!studentId){
+        alert("Please select a student first!");
+        return;
+    }
+
+    db.collection("students").doc(studentId).get().then(function(doc){
+        selectedStudentData = doc.data();
+
+        db.collection("attendance").where("studentId", "==", studentId).get().then(function(attSnap){
+            studentAttendanceList = [];
+            attSnap.forEach(function(aDoc){
+                studentAttendanceList.push(aDoc.data());
+            });
+
+            db.collection("grades").where("studentId", "==", studentId).get().then(function(gradeSnap){
+                studentGradeList = [];
+                gradeSnap.forEach(function(gDoc){
+                    studentGradeList.push(gDoc.data());
+                });
+
+                let attendanceHTML = "";
+                if(studentAttendanceList.length === 0){
+                    attendanceHTML = `<tr><td colspan="2" style="border:1px solid #cbd5e1; padding:10px;">No attendance records yet.</td></tr>`;
+                }else{
+                    studentAttendanceList.forEach(function(a){
+                        attendanceHTML += `<tr>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${a.date}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${a.status}</td>
+                        </tr>`;
+                    });
+                }
+
+                let gradeHTML = "";
+                if(studentGradeList.length === 0){
+                    gradeHTML = `<tr><td colspan="3" style="border:1px solid #cbd5e1; padding:10px;">No grades or activity records yet.</td></tr>`;
+                }else{
+                    studentGradeList.forEach(function(g){
+                        gradeHTML += `<tr>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.subject}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.activity}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.grade}</td>
+                        </tr>`;
+                    });
+                }
+
+                const display = document.getElementById("reportDisplay");
+                display.innerHTML = `
+                <h2 style="text-align:center;">📘 TUTORTRACK STUDENT FORMAL REPORT</h2>
+                <hr style="border:1px solid #0a3380; margin:20px 0;">
+
+                <h3>📌 STUDENT PERSONAL INFORMATION</h3>
+                <table style="width:100%; border-collapse:collapse; margin-bottom:25px;">
+                    <tr style="background:#e2e8f0;">
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Field</th>
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Details</th>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Full Name</strong></td>
+                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.name || selectedStudentData.studentName}</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Age</strong></td>
+                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.age || "N/A"}</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Birthday</strong></td>
+                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.birthday || "N/A"}</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Complete Address</strong></td>
+                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.address || "N/A"}</td>
+                    </tr>
+                    <tr>
+                        <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Guardian / Parent</strong></td>
+                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.guardian || selectedStudentData.guardianName || "N/A"}</td>
+                    </tr>
+                </table>
+
+                <h3>✅ ATTENDANCE RECORDS</h3>
+                <table style="width:100%; border-collapse:collapse; margin-bottom:25px;">
+                    <tr style="background:#e2e8f0;">
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Date</th>
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Status</th>
+                    </tr>
+                    ${attendanceHTML}
+                </table>
+
+                <h3>📚 SUBJECTS, ACTIVITIES & GRADES</h3>
+                <table style="width:100%; border-collapse:collapse;">
+                    <tr style="background:#e2e8f0;">
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Subject</th>
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Activity</th>
+                        <th style="border:1px solid #cbd5e1; padding:10px; text-align:left;">Grade / Score</th>
+                    </tr>
+                    ${gradeHTML}
+                </table>
+
+                <hr style="border:1px solid #0a3380; margin:30px 0;">
+                <p style="text-align:right;"><em>Report generated by TutorTrack</em></p>
+                `;
+            });
+        });
+    });
+}
+
+async function downloadPDF(){
+    const reportElement = document.getElementById("reportDisplay");
+    if(reportElement.innerHTML.includes("Student Report will appear here")){
+        alert("Generate the report first before downloading PDF!");
+        return;
+    }
+    const canvas = await html2canvas(reportElement);
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','mm','a4');
+    const imgWidth = 190;
+    const imgHeight = canvas.height * imgWidth / canvas.width;
+    doc.addImage(imgData, 'PNG', 10, 15, imgWidth, imgHeight);
+    doc.save("Formal_Student_Report.pdf");
+}
 </script>
-
-</body>
-
 
 </body>
 </html>

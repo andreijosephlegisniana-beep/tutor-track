@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Subject - TutorTrack</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Load Firebase BEFORE everything else -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
@@ -18,8 +17,8 @@
             <a href="students.html" class="nav-link">👤 Students</a>
             <a href="enrollment.html" class="nav-link active">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
             <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
     </div>
@@ -34,7 +33,6 @@
                 <input type="text" id="subjectName" placeholder="e.g. Mathematics, Science..." 
                     style="width:100%; padding:12px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box; font-size:15px;">
             </div>
-            <!-- ✅ NOW onclick WILL WORK! -->
             <button onclick="saveSubject()" style="background:#1e40af; color:white; border:none; padding:12px 24px; border-radius:4px; cursor:pointer; font-size:15px; width:100%;">💾 Save Subject</button>
         </div>
 
@@ -45,7 +43,6 @@
     </div>
 
 <script>
-// ✅ COMPAT FIREBASE — NO MODULES!
 const firebaseConfig = {
   apiKey: "AIzaSyDFzziBSFjovu-iuyfXF7YeJpTyNF9UE40",
   authDomain: "tutortrack-374d4.firebaseapp.com",
@@ -58,7 +55,6 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
-// ✅ THIS FUNCTION IS GLOBAL — onclick CAN SEE IT!
 async function saveSubject() {
     const name = document.getElementById('subjectName').value.trim();
     if (!name) {
@@ -66,7 +62,7 @@ async function saveSubject() {
         return;
     }
     await db.collection("subjects").add({ name: name });
-    alert('✅ Subject Saved to FIREBASE!');
+    alert('✅ Subject Saved!');
     document.getElementById('subjectName').value = '';
     showSubjects();
 }
@@ -100,3 +96,4 @@ showSubjects();
 
 </body>
 </html>
+

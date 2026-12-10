@@ -245,8 +245,8 @@ body.dashboard-body {
 }
 
 .sidebar-footer {
+    display: none !important;
     padding: 20px 24px;
-    display: flex;
     align-items: center;
     gap: 10px;
     border-top: 1px solid rgba(255,255,255,0.1);

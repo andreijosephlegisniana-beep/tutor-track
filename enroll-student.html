@@ -7,7 +7,11 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    <style>
+        .input-red {
+            border: 2px solid #dc2626 !important;
+        }
+    </style>
 </head>
 <body class="dashboard-body">
 
@@ -18,68 +22,57 @@
             <a href="students.html" class="nav-link">👤 Students</a>
             <a href="enrollment.html" class="nav-link active">📝 Enrollment</a>
             <a href="attendance.html" class="nav-link">✅ Attendance</a>
-            <a href="attendance-history.html" class="nav-link">📅 Attendance History</a>
             <a href="reports.html" class="nav-link">📄 Reports</a>
+            <a href="subject-grades.html" class="nav-link">📚 Subjects & Grades</a>
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
+        
+        <div style="margin-top:30px; padding:0 15px;">
+            <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
+        </div>
     </div>
 
     <div class="main-content">
-        <h1>Enroll New Student</h1>
+        <h1>👤 Enroll New Student</h1>
         <p><a href="enrollment.html" style="color:#1e40af; text-decoration:none;">← Back to Enrollment</a></p>
 
-        <div style="max-width:500px; margin-top:30px; background:white; padding:25px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
-            
-            <!-- 📷 STUDENT PHOTO UPLOAD -->
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Student Photo</label>
-                <input type="file" id="studentPhoto" accept="image/*" 
-                    style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box; background:white;">
+        <div class="form-card" style="max-width:550px; margin-top:30px;">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="studentName" style="width:100%; padding:12px;">
             </div>
-
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Full Name *</label>
-                <input type="text" id="studentName" placeholder="Enter full name" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            <div class="form-group">
+                <label>Birthday</label>
+                <input type="date" id="studentBirthday" style="width:100%; padding:12px;" onchange="calculateAge()">
             </div>
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Birthday *</label>
-                <input type="date" id="birthday" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            <div class="form-group">
+                <label>Age</label>
+                <input type="text" id="studentAge" style="width:100%; padding:12px;" readonly>
             </div>
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Age</label>
-                <input type="text" id="age" readonly placeholder="Auto-calculated"
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box; background:#f8fafc;">
+            <div class="form-group">
+                <label>Complete Address</label>
+                <input type="text" id="studentAddress" style="width:100%; padding:12px;">
             </div>
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Address *</label>
-                <input type="text" id="address" placeholder="Full address" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            <div class="form-group">
+                <label>Guardian / Parent Name</label>
+                <input type="text" id="studentGuardian" style="width:100%; padding:12px;">
             </div>
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Guardian's Name *</label>
-                <input type="text" id="guardianName" placeholder="Parent/Guardian name" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            <div class="form-group">
+                <label>📱 Contact Number</label>
+                <input type="text" id="studentContact" placeholder="Contact Number" style="width:100%; padding:12px;">
             </div>
-            <div style="margin-bottom:15px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Guardian's Contact *</label>
-                <input type="text" id="guardianContact" placeholder="09XX-XXX-XXXX" 
-                    style="width:100%; padding:10px; border:1px solid #cbd5e1; border-radius:4px; box-sizing:border-box;">
+            <div class="form-group">
+                <label>⏰ Time Schedule</label>
+                <input type="text" id="studentSchedule" placeholder="e.g. Monday 2:00 PM" style="width:100%; padding:12px;">
             </div>
-
-            <div style="margin-bottom:20px;">
-                <label style="display:block; margin-bottom:6px; font-weight:500;">Subjects to Enroll</label>
-                <div id="subjectListBox" style="padding:10px; border:1px solid #cbd5e1; border-radius:4px; max-height:120px; overflow-y:auto;">
-                    <!-- 📌 SUBJECT CHECKBOXES WILL LOAD HERE DYNAMICALLY! -->
-                    <em>Loading subjects...</em>
+            <div class="form-group">
+                <label>📚 Enroll to Subjects</label>
+                <div id="subjectCheckList">
+                    Loading subjects...
                 </div>
             </div>
-
-            <div style="display:flex; gap:10px;">
-                <button id="enrollBtn" style="background:#1e40af; color:white; border:none; padding:10px 24px; border-radius:4px; cursor:pointer;">✅ Enroll Student</button>
-                <a href="enrollment.html" style="background:#e2e8f0; color:#1e293b; border:none; padding:10px 24px; border-radius:4px; text-decoration:none; display:inline-block;">Cancel</a>
-            </div>
+            <br>
+            <button class="save-btn" onclick="saveNewStudent()">💾 Enroll Student</button>
         </div>
     </div>
 
@@ -95,103 +88,125 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
-const storage = firebase.storage();
+let allAvailableSubjects = [];
 
-// 📌 LOAD ALL SAVED SUBJECTS FROM FIRESTORE!
-function loadSubjects(){
-    const subjectBox = document.getElementById('subjectListBox');
-    db.collection("subjects").get().then(function(snapshot){
-        subjectBox.innerHTML = "";
-        if(snapshot.empty){
-            subjectBox.innerHTML = "<em>No subjects added yet! Please add subjects first on the Enrollment page.</em>";
+// 📅 CALCULATE AGE
+function calculateAge(){
+    const birthday = new Date(document.getElementById('studentBirthday').value);
+    const today = new Date();
+    let age = today.getFullYear() - birthday.getFullYear();
+    const month = today.getMonth() - birthday.getMonth();
+    if(month < 0 || (month === 0 && today.getDate() < birthday.getDate())) age--;
+    document.getElementById('studentAge').value = age;
+}
+
+// 📚 LOAD ALL SUBJECTS FROM THE SUBJECTS COLLECTION!
+function loadSubjectCheckboxes(){
+    db.collection("subjects").get().then(function(snap){
+        allAvailableSubjects = [];
+        const container = document.getElementById('subjectCheckList');
+        if(snap.empty){
+            container.innerHTML = "<p style='color:#64748b;'>No subjects yet. Please add subjects first!</p>";
             return;
         }
-        snapshot.forEach(function(doc){
+        container.innerHTML = "";
+        snap.forEach(function(doc){
             const subj = doc.data();
-            subjectBox.innerHTML += `
-                <label style="display:block; padding:3px 0;">
-                    <input type="checkbox" name="subj" value="${doc.id}" data-name="${subj.subjectName}"> ${subj.subjectName}
-                </label>
+            allAvailableSubjects.push({id: doc.id, name: subj.name});
+            container.innerHTML += `
+                <div style="margin:8px 0;">
+                    <input type="checkbox" class="subjectCheckBox" value="${subj.name}">
+                    <label>${subj.name}</label>
+                </div>
             `;
         });
     });
 }
 
-// 🧮 AUTO AGE CALCULATION
-document.getElementById('birthday').addEventListener('change', function() {
-    const bday = new Date(this.value);
-    const today = new Date();
-    let age = today.getFullYear() - bday.getFullYear();
-    const monthDiff = today.getMonth() - bday.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < bday.getDate())) {
-        age--;
-    }
-    document.getElementById('age').value = age;
-});
+// 💾 SAVE NEW STUDENT WITH ALL INFORMATION
+function saveNewStudent(){
+    // 📌 REMOVE ALL RED BORDERS FIRST
+    document.querySelectorAll('input').forEach(input => input.classList.remove('input-red'));
 
-// 🔥 ENROLL BUTTON
-document.getElementById('enrollBtn').addEventListener('click', function () {
+    const name = document.getElementById('studentName');
+    const birthday = document.getElementById('studentBirthday');
+    const age = document.getElementById('studentAge');
+    const address = document.getElementById('studentAddress');
+    const guardian = document.getElementById('studentGuardian');
+    const contact = document.getElementById('studentContact');
+    const schedule = document.getElementById('studentSchedule');
+
+    let hasError = false;
+
+    if(!name.value.trim()) { name.classList.add('input-red'); hasError = true; }
+    if(!birthday.value) { birthday.classList.add('input-red'); hasError = true; }
+    if(!address.value.trim()) { address.classList.add('input-red'); hasError = true; }
+    if(!guardian.value.trim()) { guardian.classList.add('input-red'); hasError = true; }
+    if(!contact.value.trim()) { contact.classList.add('input-red'); hasError = true; }
+    if(!schedule.value.trim()) { schedule.classList.add('input-red'); hasError = true; }
+
+    // ✅ NEW CONTACT VALIDATION: must be 11 digits and starts with 09
+    const contactValue = contact.value.trim();
+    const contactRegex = /^09[0-9]{9}$/;
+    if(!contactRegex.test(contactValue)){
+        contact.classList.add('input-red');
+        hasError = true;
+        alert("❌ Contact Number must be 11 digits and start with 09!");
+        return;
+    }
+
+    if(hasError){
+        alert("❌ Please fill ALL required fields!");
+        return;
+    }
+
+    const selectedSubjects = [];
+    document.querySelectorAll('.subjectCheckBox:checked').forEach(function(cb){
+        selectedSubjects.push({name: cb.value});
+    });
+
+    db.collection("students").add({
+        name: name.value.trim(),
+        birthday: birthday.value,
+        age: age.value,
+        address: address.value.trim(),
+        guardian: guardian.value.trim(),
+        contact: contact.value.trim(),
+        schedule: schedule.value.trim(),
+        subjects: selectedSubjects,
+        archived: false
+    }).then(function(){
+        alert("✅ Student Enrolled Successfully!");
+        // 📌 REMOVE THE UNSAVED FORM WARNING AFTER SUCCESSFUL SAVE
+        window.onbeforeunload = null;
+        window.location.href = "enrollment.html";
+    });
+}
+
+// ⚠️ UNSAVED FORM WARNING — when user tries to leave the page without finishing enrollment
+window.onbeforeunload = function () {
     const name = document.getElementById('studentName').value.trim();
-    const birthday = document.getElementById('birthday').value;
-    const age = document.getElementById('age').value;
-    const address = document.getElementById('address').value.trim();
-    const guardianName = document.getElementById('guardianName').value.trim();
-    const guardianContact = document.getElementById('guardianContact').value.trim();
-    const photoFile = document.getElementById('studentPhoto').files[0];
-    
-    const selectedCheckboxes = document.querySelectorAll('input[name="subj"]:checked');
-    const selectedSubjects = Array.from(selectedCheckboxes).map(cb => ({
-        id: cb.value,
-        name: cb.dataset.name
-    }));
+    const birthday = document.getElementById('studentBirthday').value;
+    const address = document.getElementById('studentAddress').value.trim();
+    const guardian = document.getElementById('studentGuardian').value.trim();
+    const contact = document.getElementById('studentContact').value.trim();
+    const schedule = document.getElementById('studentSchedule').value.trim();
 
-    if (!name || !birthday || !address || !guardianName || !guardianContact) {
-        alert('❌ Please fill in ALL required fields.');
-        return;
+    if(name || birthday || address || guardian || contact || schedule){
+        return "⚠️ You have an unfinished enrollment! Are you sure you want to leave?";
     }
-    if (selectedSubjects.length === 0) {
-        alert('❌ Please select at least one subject.');
-        return;
-    }
+};
 
-    function saveStudent(photoUrl = "") {
-        db.collection("students").add({
-            name: name,
-            birthday: birthday,
-            age: age,
-            address: address,
-            guardianName: guardianName,
-            guardianContact: guardianContact,
-            subjects: selectedSubjects,
-            photoUrl: photoUrl,
-            enrolledAt: new Date()
-        }).then(function() {
-            alert('✅ Student Enrolled Successfully! Now going to Students page...');
-            window.location.href = 'students.html';
-        }).catch(function(error) {
-            alert('❌ Error saving student: ' + error.message);
-        });
-    }
-
-    if (photoFile) {
-        const photoRef = storage.ref('student-photos/' + Date.now() + '_' + name);
-        photoRef.put(photoFile).then(function(snapshot) {
-            return snapshot.ref.getDownloadURL();
-        }).then(function(downloadURL) {
-            saveStudent(downloadURL);
-        }).catch(function(error) {
-            alert('⚠️ Photo upload failed, but saving student without photo...');
-            saveStudent("");
-        });
-    } else {
-        saveStudent("");
+// 🔒 LOGOUT
+document.getElementById('logoutBtn').addEventListener('click', function() {
+    if(confirm('Are you sure you want to log out?')) {
+        localStorage.clear();
+        window.location.href = "index.html";
     }
 });
 
-// 📌 RUN WHEN PAGE LOADS
-window.onload = function(){
-    loadSubjects();
-};
+// 🏃 RUN ON PAGE LOAD
+loadSubjectCheckboxes();
 </script>
 
 </body>

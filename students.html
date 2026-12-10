@@ -24,6 +24,7 @@
             <a href="profile.html" class="nav-link">⚙️ Profile & Settings</a>
         </nav>
         
+        <!-- 🔒 LOGOUT BUTTON -->
         <div style="margin-top:30px; padding:0 15px;">
             <button id="logoutBtn" style="width:100%; padding:10px; border:none; border-radius:6px; background:#dc2626; color:white; font-weight:bold; cursor:pointer;">🔒 Log Out</button>
         </div>
@@ -35,23 +36,28 @@
         <button id="showArchivedBtn" style="padding:10px 16px; border:none; border-radius:6px; background:#f59e0b; color:white; margin-bottom:20px; cursor:pointer;">📦 View Archived Students</button>
 
         <div id="studentContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-top: 20px;">
+            <!-- Student boxes / cards will load here automatically! -->
         </div>
     </div>
 
+    <!-- 📦 ARCHIVED STUDENT POPUP -->
     <div id="archivedModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
         <div style="background: white; padding: 25px; border-radius: 10px; width: 500px; max-height: 90vh; overflow-y: auto;">
             <h2>📦 Archived Students</h2>
-            <div id="archivedStudentContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top:15px;"></div>
+            <div id="archivedStudentContainer" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top:15px;">
+            </div>
             <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
                 <button id="closeArchivedBtn" style="padding:8px 16px; border:none; border-radius:6px; background:#9ca3af; color:white; cursor:pointer;">Close</button>
             </div>
         </div>
     </div>
 
+    <!-- 📝 EDIT POPUP / MODAL -->
     <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
         <div style="background: white; padding: 25px; border-radius: 10px; width: 420px; max-height: 90vh; overflow-y: auto;">
             <h2>Edit Student Information</h2>
             <input type="hidden" id="editStudentId">
+
             <div style="margin-bottom:12px;">
                 <label>Full Name</label>
                 <input type="text" id="editName" style="width:100%; padding:8px; box-sizing:border-box;">
@@ -76,6 +82,7 @@
                 <label>Guardian's Contact</label>
                 <input type="text" id="editGuardianContact" style="width:100%; padding:8px; box-sizing:border-box;">
             </div>
+
             <div style="display:flex; gap:10px; justify-content:flex-end;">
                 <button id="closeEditBtn" style="padding:8px 16px; border:none; border-radius:6px; background:#9ca3af; color:white; cursor:pointer;">Cancel</button>
                 <button id="saveEditBtn" style="padding:8px 16px; border:none; border-radius:6px; background:#1e40af; color:white; cursor:pointer;">Save Changes</button>
@@ -83,6 +90,7 @@
         </div>
     </div>
 
+    <!-- 📄 STUDENT REPORT POPUP / MODAL -->
     <div id="reportModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
         <div style="background: white; padding: 25px; border-radius: 10px; width: 450px; max-height: 90vh; overflow-y: auto;">
             <h2 id="reportStudentName"></h2>
@@ -94,11 +102,13 @@
         </div>
     </div>
 
+    <!-- 🗑️ DELETE / ARCHIVE POPUP / MODAL -->
     <div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; justify-content: center; align-items: center;">
         <div style="background: white; padding: 25px; border-radius: 10px; width: 400px;">
             <h2>⚠️ Warning!</h2>
             <p>Do you want to <strong>Archive</strong> or <strong>Permanently Delete</strong> this student?</p>
             <input type="hidden" id="deleteStudentId">
+
             <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:20px;">
                 <button id="closeDeleteBtn" style="padding:8px 14px; border:none; border-radius:6px; background:#9ca3af; color:white; cursor:pointer;">Cancel</button>
                 <button id="archiveBtn" style="padding:8px 14px; border:none; border-radius:6px; background:#f59e0b; color:white; cursor:pointer;">📦 Archive</button>
@@ -125,6 +135,7 @@ const reportModal = document.getElementById('reportModal');
 const deleteModal = document.getElementById('deleteModal');
 const archivedModal = document.getElementById('archivedModal');
 
+// 📦 VIEW ARCHIVED STUDENTS BUTTON
 document.getElementById('showArchivedBtn').addEventListener('click', function() {
     const archivedContainer = document.getElementById('archivedStudentContainer');
     archivedContainer.innerHTML = "";
@@ -157,43 +168,69 @@ document.getElementById('showArchivedBtn').addEventListener('click', function() 
     archivedModal.style.display = 'flex';
 });
 
-document.getElementById('closeArchivedBtn').addEventListener('click', function() { archivedModal.style.display = 'none'; });
-document.getElementById('closeEditBtn').addEventListener('click', function() { editModal.style.display = 'none'; });
-document.getElementById('closeReportBtn').addEventListener('click', function() { reportModal.style.display = 'none'; });
-document.getElementById('closeDeleteBtn').addEventListener('click', function() { deleteModal.style.display = 'none'; });
+document.getElementById('closeArchivedBtn').addEventListener('click', function() {
+    archivedModal.style.display = 'none';
+});
 
+// ❌ CLOSE EDIT POPUP
+document.getElementById('closeEditBtn').addEventListener('click', function() {
+    editModal.style.display = 'none';
+});
+
+// ❌ CLOSE REPORT POPUP
+document.getElementById('closeReportBtn').addEventListener('click', function() {
+    reportModal.style.display = 'none';
+});
+
+// ❌ CLOSE DELETE / ARCHIVE POPUP
+document.getElementById('closeDeleteBtn').addEventListener('click', function() {
+    deleteModal.style.display = 'none';
+});
+
+// 💾 SAVE THE EDITED STUDENT BACK TO FIREBASE
 document.getElementById('saveEditBtn').addEventListener('click', function() {
     const studentId = document.getElementById('editStudentId').value;
+    const updatedName = document.getElementById('editName').value;
+    const updatedBirthday = document.getElementById('editBirthday').value;
+    const updatedAge = document.getElementById('editAge').value;
+    const updatedAddress = document.getElementById('editAddress').value;
+    const updatedGuardianName = document.getElementById('editGuardianName').value;
+    const updatedGuardianContact = document.getElementById('editGuardianContact').value;
+
     db.collection("students").doc(studentId).update({
-        name: document.getElementById('editName').value,
-        birthday: document.getElementById('editBirthday').value,
-        age: document.getElementById('editAge').value,
-        address: document.getElementById('editAddress').value,
-        guardianName: document.getElementById('editGuardianName').value,
-        guardianContact: document.getElementById('editGuardianContact').value
+        name: updatedName,
+        birthday: updatedBirthday,
+        age: updatedAge,
+        address: updatedAddress,
+        guardianName: updatedGuardianName,
+        guardianContact: updatedGuardianContact
     }).then(function() {
-        alert('✅ Student updated!');
+        alert('✅ Student information updated successfully!');
         editModal.style.display = 'none';
     });
 });
 
+// 📦 ARCHIVE THE STUDENT
 document.getElementById('archiveBtn').addEventListener('click', function() {
     const studentId = document.getElementById('deleteStudentId').value;
-    db.collection("students").doc(studentId).update({ archived: true }).then(function() {
-        alert('✅ Student archived!');
+    db.collection("students").doc(studentId).update({
+        archived: true
+    }).then(function() {
+        alert('✅ Student has been archived!');
         deleteModal.style.display = 'none';
     });
 });
 
+// 🗑️ PERMANENTLY DELETE THE STUDENT
 document.getElementById('permanentDeleteBtn').addEventListener('click', function() {
     const studentId = document.getElementById('deleteStudentId').value;
     db.collection("students").doc(studentId).delete().then(function() {
-        alert('✅ Student permanently deleted!');
+        alert('✅ Student has been permanently deleted!');
         deleteModal.style.display = 'none';
     });
 });
 
-// 📥 REAL-TIME LISTENER
+// 📥 LOAD ALL ACTIVE STUDENTS
 db.collection("students").onSnapshot(function(snapshot) {
     const container = document.getElementById('studentContainer');
     container.innerHTML = "";
@@ -202,10 +239,12 @@ db.collection("students").onSnapshot(function(snapshot) {
         const student = doc.data();
         const studentId = doc.id;
 
+        // ✅ IF STUDENT IS ARCHIVED, SKIP IT!
         if(student.archived === true) {
             return;
         }
 
+        // 🛡️ SAFE FALLBACKS
         const studentName = student.name || "Unnamed Student";
         const studentBirthday = student.birthday || "-";
         const studentAge = student.age || "-";
@@ -214,6 +253,7 @@ db.collection("students").onSnapshot(function(snapshot) {
         const studentGuardianContact = student.guardianContact || "-";
         const studentSubjects = Array.isArray(student.subjects) ? student.subjects : [];
 
+        // 📦 STUDENT BOX / CARD
         const studentCard = document.createElement('div');
         studentCard.style.background = '#ffffff';
         studentCard.style.padding = '18px';
@@ -234,6 +274,7 @@ db.collection("students").onSnapshot(function(snapshot) {
             </div>
         `;
 
+        // 📚 LIST THE ENROLLED SUBJECTS
         studentSubjects.forEach(function(subj) {
             const subjText = document.createElement('p');
             subjText.textContent = "- " + (subj.name || "Unknown Subject");
@@ -241,24 +282,9 @@ db.collection("students").onSnapshot(function(snapshot) {
             studentCard.appendChild(subjText);
         });
 
-        studentCard.querySelector('.openEditBtn').addEventListener('click', function() {
+        // 📝 OPEN EDIT POPUP
+        const editButton = studentCard.querySelector('.openEditBtn');
+        editButton.addEventListener('click', function() {
             document.getElementById('editStudentId').value = studentId;
-            document.getElementById('editName').value = studentName;
-            document.getElementById('editBirthday').value = studentBirthday;
-            document.getElementById('editAge').value = studentAge;
-            document.getElementById('editAddress').value = studentAddress;
-            document.getElementById('editGuardianName').value = studentGuardianName;
-            document.getElementById('editGuardianContact').value = studentGuardianContact;
-            editModal.style.display = 'flex';
-        });
-
-        studentCard.querySelector('.openDeleteBtn').addEventListener('click', function() {
-            document.getElementById('deleteStudentId').value = studentId;
-            deleteModal.style.display = 'flex';
-        });
-
-        studentCard.querySelector('.clickableName').addEventListener('click', function() {
-            document.getElementById('reportStudentName').textContent = studentName;
-            document.getElementById('reportContent').innerHTML = `
-                <p><strong
+            document.getElementById('editName').value = student
 

@@ -224,7 +224,7 @@ document.getElementById('permanentDeleteBtn').addEventListener('click', function
     });
 });
 
-// 📥 REAL-TIME LISTENER — THIS IS THE MOST IMPORTANT PART!
+// 📥 REAL-TIME LISTENER
 db.collection("students").onSnapshot(function(snapshot) {
     const container = document.getElementById('studentContainer');
     container.innerHTML = "";
@@ -233,10 +233,21 @@ db.collection("students").onSnapshot(function(snapshot) {
         const student = doc.data();
         const studentId = doc.id;
 
-        // ✅ ONLY hide if archived is TRUE. NEW STUDENTS DON'T HAVE "archived" YET!
+        // ✅ THE MOST IMPORTANT FIX!
+        // ONLY HIDE when archived is EXACTLY true!
+        // NEW STUDENTS with NO archived field will STILL SHOW!
         if(student.archived === true) {
             return;
         }
+
+        // ✅ SAFE FALLBACKS
+        const studentName = student.name || "Unnamed Student";
+        const studentBirthday = student.birthday || "-";
+        const studentAge = student.age || "-";
+        const studentAddress = student.address || "-";
+        const studentGuardianName = student.guardianName || "-";
+        const studentGuardianContact = student.guardianContact || "-";
+        const studentSubjects = student.subjects || [];
 
         const studentCard = document.createElement('div');
         studentCard.style.background = '#ffffff';
@@ -245,12 +256,12 @@ db.collection("students").onSnapshot(function(snapshot) {
         studentCard.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
 
         studentCard.innerHTML = `
-            <h3 class="clickableName" style="margin-top:0; color:#1e40af; cursor:pointer; text-decoration:underline;">${student.name}</h3>
-            <p><strong>Birthday:</strong> ${student.birthday}</p>
-            <p><strong>Age:</strong> ${student.age}</p>
-            <p><strong>Address:</strong> ${student.address}</p>
-            <p><strong>Guardian:</strong> ${student.guardianName}</p>
-            <p><strong>Guardian Contact:</strong> ${student.guardianContact}</p>
+            <h3 class="clickableName" style="margin-top:0; color:#1e40af; cursor:pointer; text-decoration:underline;">${studentName}</h3>
+            <p><strong>Birthday:</strong> ${studentBirthday}</p>
+            <p><strong>Age:</strong> ${studentAge}</p>
+            <p><strong>Address:</strong> ${studentAddress}</p>
+            <p><strong>Guardian:</strong> ${studentGuardianName}</p>
+            <p><strong>Guardian Contact:</strong> ${studentGuardianContact}</p>
             <p><strong>Enrolled Subjects:</strong></p>
             <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
                 <button class="openEditBtn" style="padding:7px 14px; border:none; border-radius:6px; background:#1e40af; color:white; cursor:pointer;">📝 Edit</button>
@@ -258,7 +269,7 @@ db.collection("students").onSnapshot(function(snapshot) {
             </div>
         `;
 
-        student.subjects.forEach(function(subj) {
+        studentSubjects.forEach(function(subj) {
             const subjText = document.createElement('p');
             subjText.textContent = "- " + subj.name;
             subjText.style.margin = "3px 0";
@@ -268,12 +279,7 @@ db.collection("students").onSnapshot(function(snapshot) {
         const editButton = studentCard.querySelector('.openEditBtn');
         editButton.addEventListener('click', function() {
             document.getElementById('editStudentId').value = studentId;
-            document.getElementById('editName').value = student.name;
-            document.getElementById('editBirthday').value = student.birthday;
-            document.getElementById('editAge').value = student.age;
-            document.getElementById('editAddress').value = student.address;
-            document.getElementById('editGuardianName').value = student.guardianName;
-            document.getElementById('editGuardianContact').value = student.guardianContact;
-            editModal.style.display = 'flex';
-        });
+            document.getElementById('editName').value = studentName;
+            document.getElementById('editBirthday').value = studentBirthday;
+            document.getElementById('editAge').value
 

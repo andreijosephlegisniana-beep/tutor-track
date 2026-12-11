@@ -96,7 +96,7 @@ let selectedStudentData = null;
 let studentAttendanceList = [];
 let studentGradeList = [];
 
-// Load active students for report selection — FIXED BROKEN OPTION!
+// ✅ FIXED THE BROKEN STUDENT SELECT DROPDOWN
 db.collection("students").where("archived", "!=", true).onSnapshot(function(snap) {
     const select = document.getElementById("reportStudentSelect");
     select.innerHTML = '<option value="">-- Choose Student --</option>';
@@ -177,8 +177,8 @@ function generateReport(){
                 }else{
                     studentAttendanceList.forEach(function(a){
                         attendanceHTML += `<tr>
-                            <td style="border:1px solid #cbd5e1; padding:10px;">${a.date}</td>
-                            <td style="border:1px solid #cbd5e1; padding:10px;">${a.status}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${a.date || '—'}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${a.status || '—'}</td>
                         </tr>`;
                     });
                 }
@@ -188,10 +188,11 @@ function generateReport(){
                     gradeHTML = `<tr><td colspan="3" style="border:1px solid #cbd5e1; padding:10px;">No grades or activity records yet.</td></tr>`;
                 }else{
                     studentGradeList.forEach(function(g){
+                        console.log("📋 GRADE DATA:", g);
                         gradeHTML += `<tr>
-                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.subject}</td>
-                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.activity}</td>
-                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.grade}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.subject || '—'}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.activity || '—'}</td>
+                            <td style="border:1px solid #cbd5e1; padding:10px;">${g.Grade || g.grade || g.Score || g.score || '—'}</td>
                         </tr>`;
                     });
                 }
@@ -209,7 +210,7 @@ function generateReport(){
                     </tr>
                     <tr>
                         <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Full Name</strong></td>
-                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.name || selectedStudentData.studentName}</td>
+                        <td style="border:1px solid #cbd5e1; padding:10px;">${selectedStudentData.name || selectedStudentData.studentName || '—'}</td>
                     </tr>
                     <tr>
                         <td style="border:1px solid #cbd5e1; padding:10px;"><strong>Age</strong></td>
